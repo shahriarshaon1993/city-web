@@ -12,7 +12,9 @@ defineProps<{
     <header class="mb-6 border-b pb-6 xl:mb-8 xl:pb-8">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div class="min-w-0">
-                <h1 class="font-display text-[1.75rem]/9 font-medium">
+                <h1
+                    class="font-display text-[1.75rem]/9 font-medium tracking-tight"
+                >
                     {{ title }}
                     <span
                         v-if="dirty"

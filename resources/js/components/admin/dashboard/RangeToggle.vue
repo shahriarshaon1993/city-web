@@ -13,7 +13,7 @@ const options: DashboardRange[] = [7, 30, 90];
     <div
         role="group"
         :aria-label="label"
-        class="inline-flex rounded-md border p-0.5"
+        class="inline-flex rounded-lg bg-muted p-0.5"
     >
         <button
             v-for="option in options"
@@ -22,8 +22,9 @@ const options: DashboardRange[] = [7, 30, 90];
             :aria-pressed="modelValue === option"
             :class="
                 cn(
-                    'min-h-8 min-w-11 rounded-[5px] px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                    modelValue === option && 'bg-muted text-foreground',
+                    'min-h-8 min-w-11 rounded-md px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                    modelValue === option &&
+                        'bg-card text-foreground shadow-xs ring-1 ring-black/5',
                 )
             "
             @click="$emit('update:modelValue', option)"

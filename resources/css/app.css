@@ -341,6 +341,46 @@
 }
 
 /*
+ * Admin surface palette (owner, 2026-11-19: the greige canvas and the pink
+ * `stone` tints looked muddy). Scoped to <html class="admin-ui"> so portals
+ * (dialogs, menus, toasts) inherit it and the public site is untouched.
+ * Cool teal-slate neutrals instead of warm stone: an airy off-white canvas,
+ * pure white cards, hairline borders and a quiet ink colour. Brand teal and
+ * the dark sidebar stay as they were.
+ */
+.admin-ui:not(.dark) {
+    --surface-subtle: #f4f6f7;
+    --foreground: #0f1c1f;
+    --card-foreground: #0f1c1f;
+    --popover-foreground: #0f1c1f;
+    --accent-foreground: #0f1c1f;
+    --muted: #eef2f3;
+    --accent: #eef3f4;
+    --muted-foreground: #587076;
+    --border: #e1e7e9;
+    --input: #7d8e93;
+    --table-selected: #eaf5f7;
+    --admin-ring:
+        0 0 0 1px rgb(15 40 45 / 0.04), 0 1px 2px rgb(15 40 45 / 0.04);
+    --admin-ring-hover:
+        0 0 0 1px rgb(15 40 45 / 0.06), 0 8px 24px -8px rgb(15 40 45 / 0.14);
+}
+.admin-ui.dark {
+    --admin-ring: 0 0 0 1px rgb(255 255 255 / 0.02);
+    --admin-ring-hover: 0 8px 24px -8px rgb(0 0 0 / 0.5);
+}
+/* Resting and hover elevation of an admin card (no coloured shadows, MOT-R01: shadow only on hover). */
+@utility admin-elevation {
+    box-shadow: var(--admin-ring);
+}
+@utility admin-elevation-hover {
+    transition: box-shadow var(--dur-base) var(--ease-standard);
+    &:hover {
+        box-shadow: var(--admin-ring-hover);
+    }
+}
+
+/*
  * A custom property that uses var(--overlay) is resolved where it is defined,
  * so the :root gradients always used 0.45. Elements that paint a hero
  * gradient carry [data-overlay] and re-declare them with the inherited (or

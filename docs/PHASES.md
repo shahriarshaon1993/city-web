@@ -813,6 +813,7 @@ Workflow and commands: see `CLAUDE.md`. A session reads this table + ONE card on
 - Getting started: `Support\Admin\GettingStarted` (9 steps ticked from the DB); dismissal = `settings` row `dashboard.getting_started_dismissed` (`Actions\Dashboard\DismissGettingStarted`).
 - Deviations: Pipeline/projects/sources are HTML bar lists, only the trend is Unovis. Snapshot coverage/misses are "—" until 19.3 (wire them to the snapshot tables then).
 - 18.2: the sidebar `/` search button is still disabled; the errors view can add an Errors count to the SEO health card if wanted.
+- Visual follow-up (owner, 2026-11-19): admin-wide palette change `admin-ui` scope in `app.css` + featured first KPI, see DEC-98. `KpiCard` takes `featured`; `admin-elevation` utilities.
 - shadcn CLI bumps `@lucide/vue`/`reka-ui` and adds a `cn` package: reverted again. `database/seeders/pages/home.json` fails `npm run check` formatting (pre-existing).
 
 ### 18.2 — Command palette, errors view, maintenance screen

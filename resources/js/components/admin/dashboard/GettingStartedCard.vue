@@ -33,7 +33,7 @@ function dismiss(): void {
 <template>
     <section
         aria-labelledby="getting-started-heading"
-        class="rounded-xl border bg-card p-5 md:p-6"
+        class="rounded-2xl border bg-card p-5 admin-elevation md:p-6"
     >
         <header
             class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3"
@@ -41,7 +41,7 @@ function dismiss(): void {
             <div class="min-w-0">
                 <h2
                     id="getting-started-heading"
-                    class="font-display text-lg/7 font-semibold"
+                    class="font-display text-base/7 font-medium tracking-tight"
                 >
                     Getting started
                 </h2>

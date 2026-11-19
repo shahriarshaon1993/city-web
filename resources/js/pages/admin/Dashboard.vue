@@ -116,7 +116,12 @@ const total = (rows: DashboardBar[]): number =>
             aria-label="Key numbers"
             class="grid gap-4 md:grid-cols-2 xl:grid-cols-4"
         >
-            <KpiCard v-for="kpi in kpis" :key="kpi.key" :kpi="kpi" />
+            <KpiCard
+                v-for="(kpi, index) in kpis"
+                :key="kpi.key"
+                :kpi="kpi"
+                :featured="index === 0"
+            />
         </section>
 
         <!-- CMP-ADM-QUICK -->
@@ -126,10 +131,10 @@ const total = (rows: DashboardBar[]): number =>
                 <li v-for="action in quickActions" :key="action.key">
                     <Link
                         :href="action.href"
-                        class="flex h-18 items-center gap-3 rounded-xl border bg-card px-4 text-sm font-medium transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        class="flex h-16 items-center gap-3 rounded-xl border bg-card px-4 text-sm font-medium admin-elevation-hover admin-elevation focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
                         <span
-                            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"
+                            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary"
                         >
                             <component
                                 :is="adminIcon(action.icon)"

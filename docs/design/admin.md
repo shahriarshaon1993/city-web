@@ -73,7 +73,7 @@ Layout derived from **[Dash]**; see §12 for screen composition.
 
 | Element | Spec |
 |---|---|
-| Canvas | `--surface-subtle` (light: stone-50 `#FEF9F7`; dark: teal-950) with content padding 32 px (24 px < 1280, 16 px < 768); cards white (light) / `#092C31` (dark) with 1 px border and radius lg **[Dash]** |
+| Canvas | `--surface-subtle` (light: cool neutral `#F4F6F7`, DEC-98; dark: teal-950) with content padding 32 px (24 px < 1280, 16 px < 768); cards white (light) / `#092C31` (dark) with 1 px border and radius lg **[Dash]** |
 | Sidebar | CMP-ADM-SIDEBAR; groups: **Overview** (Dashboard), **Content** (Projects, Locations, Pages, Menus, News, Testimonials, Partners, FAQs, Team, Offices, Careers), **Sales** (Leads, Subscribers, Applications), **Library** (Media), **SEO** (Redirects, 404s, Sitemaps & snapshots), **System** (Settings, Users & roles, Activity log, Errors, Maintenance). Counts: projects published, leads unread (coral badge), applications new, media total **[Dash]** |
 | Top bar | CMP-ADM-TOPBAR |
 | Page header | CMP-ADM-PAGEHEAD |

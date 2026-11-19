@@ -37,7 +37,7 @@ const crumbs = computed(
                     <button
                         type="button"
                         aria-disabled="true"
-                        class="hidden h-11 w-80 cursor-not-allowed items-center gap-2 rounded-md border bg-background px-3 text-sm text-muted-foreground opacity-70 lg:flex"
+                        class="hidden h-11 w-80 cursor-not-allowed items-center gap-2 rounded-lg border-transparent bg-muted px-3 text-sm text-muted-foreground opacity-80 lg:flex"
                     >
                         <Search class="size-4" aria-hidden="true" />
                         <span class="flex-1 text-left"
