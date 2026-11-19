@@ -1,5 +1,6 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import type { DefineComponent } from 'vue';
+import { installClientErrorReporting } from '@/lib/client-errors';
 import SiteLayout from '@/layouts/SiteLayout.vue';
 import { installMotionDirectives } from '@/motion/directives';
 
@@ -8,6 +9,11 @@ import { installMotionDirectives } from '@/motion/directives';
 const pages = import.meta.glob<{ default: DefineComponent }>(
     './pages/Site/**/*.vue',
 );
+
+// SEO-ANA-006: uncaught browser errors reach the admin Errors view (never during SSR).
+if (typeof window !== 'undefined') {
+    installClientErrorReporting();
+}
 
 void createInertiaApp({
     // `seo.title` is final: the template is applied server-side (SEO-ONP-001).

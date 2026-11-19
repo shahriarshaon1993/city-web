@@ -1,7 +1,9 @@
 <?php
 
+use App\Queries\Admin\SystemStatus;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
@@ -13,6 +15,12 @@ Schedule::command('activitylog:clean')->dailyAt('02:30');
 
 // SEO-TEC-009: 404 monitor entries not seen for 90 days.
 Schedule::command('not-found:purge')->dailyAt('03:15');
+
+// SEO-ANA-006: the Errors view keeps the newest 200 groups from the last 30 days.
+Schedule::command('errors:purge')->dailyAt('03:10');
+
+// ADM-SCR-18: the Maintenance screen reads this heartbeat as "last scheduler run".
+Schedule::call(fn () => Cache::forever(SystemStatus::SCHEDULER_KEY, now()->getTimestamp()))->everyMinute()->name('scheduler-heartbeat');
 
 // DEL-06: nightly auto-delete of Recycle bin items past their date.
 Schedule::command('recycle-bin:purge')->dailyAt('03:00');

@@ -54,7 +54,7 @@ Workflow and commands: see `CLAUDE.md`. A session reads this table + ONE card on
 | 17.2 | Site search (Scout database engine)                                        | 16.4           | ✅     |
 | 17.3 | Import / export wizard, personal-data export & erase                       | 15.2, 16.4, 17.1 | ✅     |
 | 18.1 | Dashboard home                                                             | 17.1, 15.3     | ✅     |
-| 18.2 | Command palette, errors view, maintenance screen                           | 18.1           | ⬜     |
+| 18.2 | Command palette, errors view, maintenance screen                           | 18.1           | ✅     |
 | 19.1 | Structured data (JSON-LD) & OG images                                      | 17.2           | ⬜     |
 | 19.2 | Sitemaps & publish hooks                                                   | 19.1           | ⬜     |
 | 19.3 | Snapshot pipeline (pre-rendered HTML on shared hosting)                    | 19.2           | ⬜     |
@@ -821,6 +821,14 @@ Workflow and commands: see `CLAUDE.md`. A session reads this table + ONE card on
 **Deps:** 18.1 · **Read:** spec/admin.md ADM-SCR-18, ADM-SCR-19, ADM-SCR-22; spec/performance-a11y.md SEO-ANA-006; spec/cms.md CMS-CACHE-005; design/admin.md CMP-ADM-CMDK, CMP-ADM-INFO; spec/hero.md HERO-028.
 **Build:** command palette (`/`, Ctrl/⌘+K; projects, leads by name/phone, posts, pages, settings, actions; screen synonyms per HELP-07); `/internal/client-errors` (10/min/IP) + errors view grouped by message (server + client); maintenance screen (caches, app info, maintenance mode with message and bypass secret); the hero video error now reports to the endpoint.
 **Test:** `/` opens the palette, a lead found by phone; a thrown client error appears in the errors view; maintenance mode → branded 503 with Retry-After, bypass secret works.
+
+**Done notes (2026-11-20):**
+- Errors: table `error_events` (model `ErrorEvent`), Actions `Monitoring/{RecordErrorEvent,DeleteErrorEvents,PurgeErrorEvents}`, `Support\Errors\ServerErrorReporter` (hooked in `bootstrap/app.php`), `LogClientError` now records too; `ErrorsTable` + `ErrorController` + `pages/admin/Errors.vue`; `errors:purge` at 03:10. Public entry reports via `lib/client-errors.ts` (hero video uses it).
+- Maintenance: `Actions/Maintenance/{RunCacheTask,EnableMaintenanceMode,DisableMaintenanceMode}`, `Queries\Admin\SystemStatus`, `MaintenanceController`, `pages/admin/Maintenance.vue`; custom `Http\Middleware\PreventRequestsDuringMaintenance` (allowed IPs from the down file); `laravel_maintenance` excluded from cookie encryption. Scheduler heartbeat in `routes/console.php`.
+- Palette: `Support\Admin\CommandCatalog` (screens, synonyms, actions, settings tabs), `Queries\Admin\CommandPaletteSearch`, `GET admin/search`, `components/admin/CommandPalette.vue`, `useCommandPalette`.
+- Deviations: errors stored in a table, not parsed from logs; sitemaps / snapshot rebuild / Cloudflare purge shown disabled until 19.2 / 19.3 / 19.4 (enable them in `MaintenanceController::LATER` + `CacheTask`). See DEC-99.
+- Later phases: 19.3 add snapshot misses / coverage to Maintenance info and the dashboard SEO card; 20.1 the host cron must run `schedule:run` (heartbeat + queue); the dashboard SEO health card can show the Errors count if wanted.
+- Check: `docs/checks/18.2-system-screens.php`.
 
 ## Phase 19 — SEO hardening
 

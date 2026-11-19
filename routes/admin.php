@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AmenityController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ErrorController;
 use App\Http\Controllers\Admin\ExportDownloadController;
 use App\Http\Controllers\Admin\FacetPageController;
 use App\Http\Controllers\Admin\FaqController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Admin\JobPostController;
 use App\Http\Controllers\Admin\LeadAttachmentController;
 use App\Http\Controllers\Admin\LeadController;
 use App\Http\Controllers\Admin\LocationController;
+use App\Http\Controllers\Admin\MaintenanceController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MediaFolderController;
 use App\Http\Controllers\Admin\MenuController;
@@ -32,6 +34,7 @@ use App\Http\Controllers\Admin\RecycleBinController;
 use App\Http\Controllers\Admin\RedirectController;
 use App\Http\Controllers\Admin\RobotsController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SlugController;
 use App\Http\Controllers\Admin\SubscriberController;
@@ -413,6 +416,26 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
         Route::delete('{subscriber}', [SubscriberController::class, 'destroy'])->whereNumber('subscriber')->name('destroy');
         Route::delete('{subscriber}/erase', [SubscriberController::class, 'erase'])->whereNumber('subscriber')->name('erase');
     });
+
+    // ADM-SCR-19 Errors (SEO-ANA-006) and ADM-SCR-18 Maintenance (CMS-CACHE-005). The cache jobs are for Admin and up;
+    // the maintenance switch and the application info are Super Admin only (checked in the requests and the controller).
+    Route::middleware('admin.can:maintenance.caches|maintenance.manage')->group(function () {
+        Route::prefix('errors')->name('errors.')->group(function () {
+            Route::get('/', [ErrorController::class, 'index'])->name('index');
+            Route::post('bulk', [ErrorController::class, 'bulk'])->name('bulk');
+            Route::delete('{error}', [ErrorController::class, 'destroy'])->whereNumber('error')->name('destroy');
+        });
+
+        Route::prefix('maintenance')->name('maintenance.')->group(function () {
+            Route::get('/', [MaintenanceController::class, 'index'])->name('index');
+            Route::post('caches', [MaintenanceController::class, 'runCacheTask'])->middleware('throttle:10,1')->name('caches');
+            Route::post('mode', [MaintenanceController::class, 'enable'])->middleware('throttle:10,1')->name('mode.enable');
+            Route::delete('mode', [MaintenanceController::class, 'disable'])->middleware('throttle:10,1')->name('mode.disable');
+        });
+    });
+
+    // ADM-SCR-22 Command palette: grouped results, each group only for the permissions the user holds.
+    Route::get('search', SearchController::class)->middleware('throttle:120,1')->name('search');
 
     // Sidebar items whose screens come in later phases (registry: AdminNavigation).
     foreach (AdminNavigation::items() as $item) {

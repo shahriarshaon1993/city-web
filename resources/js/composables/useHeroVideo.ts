@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { Ref } from 'vue';
 import { isMotionReduced, useReducedMotion } from '@/motion/preference';
-import { store as clientErrorsStore } from '@/routes/client-errors';
+import { reportClientError } from '@/lib/client-errors';
 import type { MediaVideo } from '@/types/site';
 
 /** `navigator.connection` (Network Information API; not in lib.dom). */
@@ -38,15 +38,7 @@ function logVideoError(src: string): void {
     }
 
     writeSession(ERROR_LOGGED_KEY, '1');
-    const body = JSON.stringify({
-        source: 'hero-video',
-        message: `Hero video failed to load: ${src}`,
-        url: window.location.href,
-    });
-    navigator.sendBeacon?.(
-        clientErrorsStore.url(),
-        new Blob([body], { type: 'application/json' }),
-    );
+    reportClientError('hero-video', `Hero video failed to load: ${src}`);
 }
 
 /**

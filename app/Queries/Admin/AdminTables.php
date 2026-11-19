@@ -34,6 +34,7 @@ final class AdminTables
         OfficesTable::class,
         JobPostsTable::class,
         JobApplicationsTable::class,
+        ErrorsTable::class,
     ];
 
     /**

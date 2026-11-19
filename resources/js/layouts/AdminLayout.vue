@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
 import AdminOfflineBanner from '@/components/admin/AdminOfflineBanner.vue';
+import CommandPalette from '@/components/admin/CommandPalette.vue';
 import ConfirmHost from '@/components/admin/ConfirmHost.vue';
 import ShortcutsDialog from '@/components/admin/ShortcutsDialog.vue';
 import AdminSidebar from '@/components/admin/AdminSidebar.vue';
@@ -36,5 +37,6 @@ const sidebarOpen = usePage().props.sidebarOpen;
         <Toaster />
         <ConfirmHost />
         <ShortcutsDialog />
+        <CommandPalette />
     </SidebarProvider>
 </template>

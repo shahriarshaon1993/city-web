@@ -16,6 +16,7 @@ const mac =
 const mod = mac ? '⌘' : 'Ctrl';
 
 const shortcuts: Array<{ keys: string[]; label: string }> = [
+    { keys: ['/'], label: 'Search the dashboard (or ' + mod + ' K)' },
     { keys: [mod, 'S'], label: 'Save the page you are editing' },
     { keys: ['?'], label: 'Show this list of shortcuts' },
     { keys: ['Esc'], label: 'Close a dialog, menu or drawer' },

@@ -7,11 +7,14 @@ use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\NormalizeUrl;
+use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\TrackNotFound;
 use App\Support\Errors\ErrorPage;
+use App\Support\Errors\ServerErrorReporter;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance as FrameworkMaintenance;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Inertia\ExceptionResponse;
@@ -29,7 +32,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append([AddNoindexHeader::class, TrackNotFound::class, ApplyRedirects::class, NormalizeUrl::class]);
 
         // `gc_consent` is written by the browser (cookie banner, NFR-PRIV-01) and read in plain text.
-        $middleware->encryptCookies(except: ['appearance', 'sidebar_state', 'gc_consent']);
+        // `laravel_maintenance` is the bypass cookie Laravel itself reads in plain form (ADM-SCR-18).
+        $middleware->encryptCookies(except: ['appearance', 'sidebar_state', 'gc_consent', 'laravel_maintenance']);
+
+        // ADM-SCR-18: the framework check plus the allowed addresses saved with the maintenance switch.
+        $middleware->replace(FrameworkMaintenance::class, PreventRequestsDuringMaintenance::class);
 
         // SEO-ANA-006: error beacons carry no token; the endpoint only writes to the log.
         $middleware->preventRequestForgery(except: ['internal/client-errors']);
@@ -49,6 +56,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // SEO-ANA-006: every reported exception also becomes a grouped row in the admin Errors view.
+        $exceptions->report(ServerErrorReporter::report(...));
 
         // PG-26: branded 404/410/419/429/500/503 pages for public requests.
         Inertia::handleExceptionsUsing(fn (ExceptionResponse $response) => ErrorPage::render($response));
