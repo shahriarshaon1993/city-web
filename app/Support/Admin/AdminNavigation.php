@@ -55,6 +55,7 @@ final class AdminNavigation
                 new NavItem('not-found', '404s', 'admin/404s', 'unlink', ['redirects.manage', 'seo.view'], 'Addresses visitors asked for that do not exist.', '12.3', placeholder: false),
                 new NavItem('robots', 'Robots.txt', 'admin/robots', 'bot', ['seo.view', 'seo.manage'], 'What search engines may crawl.', '12.3', placeholder: false),
                 new NavItem('sitemaps', 'Sitemaps', 'admin/sitemaps', 'network', ['seo.view', 'seo.manage'], 'The address lists search engines read, and when they were last rebuilt.', '19.2', placeholder: false),
+                new NavItem('snapshots', 'Snapshots', 'admin/snapshots', 'layers', ['seo.view', 'seo.manage'], 'Pre-rendered copies of the public pages for crawlers: coverage, misses and render now.', '19.3', placeholder: false),
             ],
             'System' => [
                 new NavItem('import', 'Import & export', 'admin/import', 'file-up', ['import.content', 'import.leads'], 'Bring leads, subscribers, redirects, locations and FAQs in from a file; find your large exports.', '17.3', placeholder: false),

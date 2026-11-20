@@ -5,6 +5,7 @@ import {
     FileDown,
     FileUp,
     FileUser,
+    Network,
     PhoneCall,
     UserCheck,
 } from '@lucide/vue';
@@ -31,6 +32,10 @@ const KINDS: Record<string, { icon: Component; tile: string }> = {
     new_application: { icon: FileUser, tile: 'bg-primary/10 text-primary' },
     import_finished: { icon: FileUp, tile: 'bg-info-50 text-info-700' },
     export_ready: { icon: FileDown, tile: 'bg-info-50 text-info-700' },
+    snapshot_coverage_low: {
+        icon: Network,
+        tile: 'bg-warning-50 text-warning-700',
+    },
 };
 
 const kind = computed(

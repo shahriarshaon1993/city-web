@@ -93,7 +93,7 @@ final class DashboardData
         }
 
         if ($this->sees('seo.view', 'seo.manage')) {
-            $cards[] = $this->kpi('snapshots', 'Snapshot coverage', 'network', null, 'Pre-rendered pages are not switched on yet.', null, null);
+            $cards[] = $this->snapshotCoverage();
         }
 
         return $cards;
@@ -352,8 +352,8 @@ final class DashboardData
                 ->where(fn (Builder $alt) => $alt->whereNull('alt')->orWhere('alt', ''))
                 ->count(),
             'missing_alt_href' => $this->sees('media.view', 'media.upload', 'media.update') ? url('admin/media').'?filter[missing_alt]=1' : null,
-            // 19.3 builds the snapshot pipeline; until then there is nothing to miss.
-            'snapshot_misses' => null,
+            // SEO-REN-06: addresses served without a snapshot in the last 24 hours; null while the pipeline is off.
+            'snapshot_misses' => SnapshotStatus::mode() === 'snapshots' ? SnapshotStatus::missCount() : null,
         ];
     }
 
@@ -442,6 +442,43 @@ final class DashboardData
             null,
             $this->leadsUrl(['stage' => 'closed']),
             $total === 0 ? null : "{$won} won of {$total} closed, last 90 days",
+            '%',
+        );
+    }
+
+    /**
+     * SEO-REN-09: share of published pages whose snapshot is current (the last daily check). Below the
+     * threshold the helper line is the in-dashboard alert.
+     *
+     * @return array<string, mixed>
+     */
+    private function snapshotCoverage(): array
+    {
+        $href = route('admin.snapshots.index');
+
+        if (SnapshotStatus::mode() !== 'snapshots') {
+            return $this->kpi('snapshots', 'Snapshot coverage', 'network', null, 'Pre-rendered pages are not switched on yet.', null, $href);
+        }
+
+        $health = SnapshotStatus::health();
+
+        if ($health === null || $health['total'] === 0) {
+            return $this->kpi('snapshots', 'Snapshot coverage', 'network', null, 'Not measured yet. The check runs every night at 03:00.', null, $href);
+        }
+
+        $below = $health['coverage'] < $health['threshold'];
+
+        return $this->kpi(
+            'snapshots',
+            'Snapshot coverage',
+            'network',
+            (int) round($health['coverage']),
+            '',
+            null,
+            $href,
+            $below
+                ? "Below the {$health['threshold']} % target: {$health['current']} of {$health['total']} pages are up to date. Open Snapshots."
+                : "{$health['current']} of {$health['total']} pages are up to date",
             '%',
         );
     }

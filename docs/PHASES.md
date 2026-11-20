@@ -57,7 +57,7 @@ Workflow and commands: see `CLAUDE.md`. A session reads this table + ONE card on
 | 18.2 | Command palette, errors view, maintenance screen                           | 18.1           | ✅     |
 | 19.1 | Structured data (JSON-LD) & OG images                                      | 17.2           | ✅     |
 | 19.2 | Sitemaps & publish hooks                                                   | 19.1           | ✅     |
-| 19.3 | Snapshot pipeline (pre-rendered HTML on shared hosting)                    | 19.2           | ⬜     |
+| 19.3 | Snapshot pipeline (pre-rendered HTML on shared hosting)                    | 19.2           | ✅     |
 | 19.4 | Security headers, CSP, HTTP caching & CDN                                  | 19.3           | ⬜     |
 | 20.1 | Backups, scheduler, deploy pipeline                                        | 19.4, 18.2     | ⬜     |
 | 20.2 | Final QA & launch                                                          | 20.1           | ⬜     |
@@ -866,6 +866,15 @@ Workflow and commands: see `CLAUDE.md`. A session reads this table + ONE card on
 **Deps:** 19.2 · **Read:** spec/seo.md SEO-REN-02..10, DM-SNAP; spec/nfr-ops.md DEP-SSR-01; spec/decisions.md DEC-01, OPEN-04; DECISIONS DEC-27.
 **Build:** `ssr_snapshots`; `SnapshotGateway` (props hash, volatile keys excluded); HMAC upload endpoint (limits, 401 on a bad signature); GitHub Actions renderer workflow (Node 22, concurrency 8) triggered by repository_dispatch, nightly and after deploy; miss counter + "Render now"; coverage health check.
 **Test:** AC-REN-01..03 (curl with a bingbot user agent shows the H1 and facts; after a rename, no stale body is served); coverage ≥ 95 % on staging.
+
+**Done notes (2026-11-20):**
+- Tables `ssr_snapshots` (DM-SNAP) + `snapshot_misses`; models `SsrSnapshot`, `SnapshotMiss`; `config/snapshots.php` (env: `SNAPSHOT_HMAC_SECRET`, `SNAPSHOT_TOKEN`, `GITHUB_REPOSITORY`, `GITHUB_DISPATCH_TOKEN`). Pipeline is off while the secret is empty.
+- `Support/Ssr/`: `SnapshotGateway` (bound instead of `HttpGateway` when `INERTIA_SSR_ENABLED=false`), `PropsHasher` (volatile keys in `VOLATILE`), `SnapshotUrl`, `SnapshotMarkup`, `RendererRequest`, `AssetVersion`. The head lives in `resources/views/partials/seo-head.blade.php` (shared with `app.blade.php`).
+- Upload: `InternalSnapshotController` + `VerifySnapshotSignature` + `StoreSnapshot`; misses: `CountSnapshotMisses` → `RecordSnapshotMiss`.
+- Render: `RequestSnapshotRender` (2-min debounce, hooked in `RefreshesSitemaps` and `RequestSnapshotsOnPublish`; URLs from `SupportSeoSnapshotUrls`) → `DispatchSnapshotRender` → `TriggerSnapshotRender` (GitHub dispatch); `RenderSnapshotsNow` for people. Workflow `.github/workflows/snapshots.yml` (+ `workflow_call` for 20.1) and `.github/scripts/render-snapshots.mjs`.
+- Health: `CheckSnapshotCoverage` (in-process page requests), commands `snapshots:check|purge|render`; Admin `Snapshots` tab, Maintenance task + misses, dashboard card/misses, notification `snapshot_coverage_low`. See DEC-102.
+- Later phases: 19.4 — CSP must allow nothing new; a Cloudflare WAF skip rule for header `X-Snapshot-Token` may be needed; `/internal/snapshots` is outside session/cookies. 20.1 — deploy workflow calls `snapshots.yml` (`secrets: inherit`) and `php artisan snapshots:render` is the host-side alternative; set the four env vars and the three GitHub secrets.
+- Check: `docs/checks/19.3-snapshots.php`. Not verified: the workflow on GitHub itself. `database/seeders/pages/home.json` fails `npm run check` formatting (pre-existing).
 
 ### 19.4 — Security headers, CSP, HTTP caching & CDN
 

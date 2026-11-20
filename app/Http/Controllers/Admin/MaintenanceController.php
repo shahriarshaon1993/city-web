@@ -9,6 +9,7 @@ use App\Enums\CacheTask;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\EnableMaintenanceRequest;
 use App\Http\Requests\Admin\RunCacheTaskRequest;
+use App\Queries\Admin\SnapshotStatus;
 use App\Queries\Admin\SystemStatus;
 use App\Support\Settings\Settings;
 use App\Support\Toasts\Toast;
@@ -29,11 +30,10 @@ class MaintenanceController extends Controller
      * CMS-CACHE-005 jobs whose engines are built in a later phase; shown disabled, with the reason (HELP-08).
      */
     private const array LATER = [
-        ['key' => 'snapshots', 'label' => 'Rebuild all page snapshots', 'description' => 'Asks the renderer to pre-render every public page again.', 'reason' => 'The snapshot pipeline arrives in phase 19.3.'],
         ['key' => 'cloudflare', 'label' => 'Purge Cloudflare', 'description' => 'Clears the pages Cloudflare keeps for the site.', 'reason' => 'The CDN connection arrives in phase 19.4.'],
     ];
 
-    public function index(Request $request, SystemStatus $status): Response
+    public function index(Request $request, SystemStatus $status, SnapshotStatus $snapshots): Response
     {
         $canManage = $request->user()->can('maintenance.manage');
 
@@ -45,6 +45,9 @@ class MaintenanceController extends Controller
                 'description' => $task->description(),
             ], CacheTask::cases()),
             'later' => self::LATER,
+            // SEO-REN-06 / SEO-REN-09: the misses of the last 24 hours with "Render now", and the coverage alert.
+            'snapshots' => $snapshots->handle(),
+            'canManageSeo' => $request->user()->can('seo.manage'),
             'application' => $canManage ? $status->application() : null,
             'data' => $canManage ? $status->data() : null,
             'mode' => $canManage ? $this->mode() : null,

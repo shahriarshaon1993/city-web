@@ -39,6 +39,7 @@ use App\Policies\RolePolicy;
 use App\Support\Auth\LoginThrottle;
 use App\Support\Auth\SystemRole;
 use App\Support\Catalog\CatalogCache;
+use App\Support\Ssr\SnapshotGateway;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -54,6 +55,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Inertia\Ssr\Gateway;
+use Inertia\Ssr\HttpGateway;
 use Laravel\Fortify\LoginRateLimiter;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\Permission\Models\Role;
@@ -67,6 +70,11 @@ class AppServiceProvider extends ServiceProvider
     {
         // ADM-AUTH-001: 5 failures/minute then a 15-minute lockout, instead of Fortify's plain limiter.
         $this->app->singleton(LoginRateLimiter::class, LoginThrottle::class);
+
+        // SEO-REN-03 / SEO-REN-07: pre-rendered snapshots on a host without Node; with INERTIA_SSR_ENABLED=true
+        // (a VPS) Inertia's own HTTP gateway renders live and nothing else changes.
+        $this->app->singleton(SnapshotGateway::class);
+        $this->app->bind(Gateway::class, fn (): Gateway => config('inertia.ssr.enabled') ? $this->app->make(HttpGateway::class) : $this->app->make(SnapshotGateway::class));
     }
 
     /**
@@ -169,6 +177,9 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configureRateLimiting(): void
     {
+        // SEO-REN-05: the snapshot upload, 120/min (per IP, so bad signatures cannot lock the renderer out).
+        RateLimiter::for('snapshots', fn (Request $request): Limit => Limit::perMinute((int) config('snapshots.uploads_per_minute'))->by($request->ip()));
+
         // SEO-ANA-006: browser error reports, 10/min/IP.
         RateLimiter::for('client-errors', fn (Request $request): Limit => Limit::perMinute(10)->by($request->ip()));
 

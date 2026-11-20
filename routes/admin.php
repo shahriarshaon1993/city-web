@@ -38,6 +38,7 @@ use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SitemapController;
 use App\Http\Controllers\Admin\SlugController;
+use App\Http\Controllers\Admin\SnapshotController;
 use App\Http\Controllers\Admin\SubscriberController;
 use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Admin\TableViewController;
@@ -329,6 +330,12 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
 
         Route::get('sitemaps', [SitemapController::class, 'index'])->name('sitemaps.index');
         Route::post('sitemaps', [SitemapController::class, 'regenerate'])->middleware('throttle:10,1')->name('sitemaps.regenerate');
+
+        // 19.3 / ADM-SCR-14 Snapshots tab: coverage, misses, "Render now"; the writes need seo.manage (checked in the requests).
+        Route::get('snapshots', [SnapshotController::class, 'index'])->name('snapshots.index');
+        Route::post('snapshots/render', [SnapshotController::class, 'render'])->middleware('throttle:20,1')->name('snapshots.render');
+        Route::post('snapshots/rebuild', [SnapshotController::class, 'rebuild'])->middleware('throttle:5,1')->name('snapshots.rebuild');
+        Route::post('snapshots/check', [SnapshotController::class, 'check'])->middleware('throttle:5,1')->name('snapshots.check');
     });
 
     // VAL-04: live slug availability for every slug field.

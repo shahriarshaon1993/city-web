@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { Copy, Power, RefreshCw, Wand2 } from '@lucide/vue';
+import { Copy, Power, RefreshCw, TriangleAlert, Wand2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import AdminSection from '@/components/admin/AdminSection.vue';
 import AdminSelect from '@/components/admin/catalog/AdminSelect.vue';
 import FieldHelp from '@/components/admin/FieldHelp.vue';
 import ReasonButton from '@/components/admin/ReasonButton.vue';
+import SnapshotMisses from '@/components/admin/seo/SnapshotMisses.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,12 +19,14 @@ import { notify } from '@/lib/toast';
 import { caches } from '@/routes/admin/maintenance';
 import { disable, enable } from '@/routes/admin/maintenance/mode';
 import { index as settingsIndex } from '@/routes/admin/settings';
+import { index as snapshotsIndex } from '@/routes/admin/snapshots';
 import type {
     CacheTaskItem,
     InfoRow,
     LaterTask,
     MaintenanceMode,
 } from '@/types';
+import type { SnapshotStatus } from '@/types/admin-snapshots';
 
 // ADM-SCR-18 Maintenance (CMS-CACHE-005): cache jobs for Admin and up; the switch and the
 // application info are Super Admin only (`mode` / `application` / `data` are null otherwise).
@@ -34,7 +37,21 @@ const props = defineProps<{
     application: InfoRow[] | null;
     data: InfoRow[] | null;
     mode: MaintenanceMode | null;
+    snapshots: SnapshotStatus;
+    canManageSeo: boolean;
 }>();
+
+// SEO-REN-09: the in-screen alert when fewer pages than the target have a current snapshot.
+const coverageLow = computed(() => {
+    const health = props.snapshots.health;
+
+    return (
+        props.snapshots.mode === 'snapshots' &&
+        health !== null &&
+        health.total > 0 &&
+        health.coverage < health.threshold
+    );
+});
 
 const confirm = useConfirm();
 
@@ -353,6 +370,47 @@ const statusText = (status: InfoRow['status']): string =>
                     </ReasonButton>
                 </li>
             </ul>
+        </AdminSection>
+
+        <!-- Page snapshots (SEO-REN-06, SEO-REN-09) -->
+        <AdminSection
+            v-if="snapshots.mode === 'snapshots'"
+            title="Page snapshots"
+            description="Pages served without their pre-rendered copy in the last 24 hours. Render a page to give crawlers its full content."
+        >
+            <div
+                v-if="coverageLow && snapshots.health"
+                role="alert"
+                class="mb-5 flex gap-3 rounded-lg border border-warning-200 bg-warning-50 p-4 text-sm text-warning-700"
+            >
+                <TriangleAlert
+                    class="mt-0.5 size-4 shrink-0"
+                    aria-hidden="true"
+                />
+                <p>
+                    Snapshot coverage is
+                    {{ snapshots.health.coverage.toLocaleString('en-GB') }} %,
+                    below the {{ snapshots.health.threshold }} % target.
+                    <Link
+                        :href="snapshotsIndex.url()"
+                        class="font-medium underline underline-offset-4"
+                        >See which pages</Link
+                    >.
+                </p>
+            </div>
+            <SnapshotMisses
+                :misses="snapshots.misses"
+                :total="snapshots.misses_total"
+                :can-manage="canManageSeo && snapshots.github_set"
+            />
+            <p class="mt-4 text-sm text-muted-foreground">
+                <Link
+                    :href="snapshotsIndex.url()"
+                    class="font-medium text-primary underline-offset-4 hover:underline"
+                    >Open the Snapshots screen</Link
+                >
+                for coverage and stored copies.
+            </p>
         </AdminSection>
 
         <!-- Application and data (CMP-ADM-INFO) -->

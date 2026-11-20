@@ -8,6 +8,7 @@ use App\Notifications\ImportFinishedNotification;
 use App\Notifications\LeadAssignedNotification;
 use App\Notifications\NewApplicationNotification;
 use App\Notifications\NewLeadNotification;
+use App\Notifications\SnapshotCoverageLowNotification;
 
 /**
  * The admin notification types of spec/admin.md §10.8 that exist so far. The value is stored in the
@@ -21,6 +22,7 @@ enum NotificationKind: string
     case NewApplication = 'new_application';
     case ImportFinished = 'import_finished';
     case ExportReady = 'export_ready';
+    case SnapshotCoverageLow = 'snapshot_coverage_low';
 
     public function label(): string
     {
@@ -31,6 +33,7 @@ enum NotificationKind: string
             self::NewApplication => 'New application',
             self::ImportFinished => 'Import finished',
             self::ExportReady => 'Export ready',
+            self::SnapshotCoverageLow => 'Snapshot coverage low',
         };
     }
 
@@ -46,6 +49,7 @@ enum NotificationKind: string
             self::NewApplication => NewApplicationNotification::class,
             self::ImportFinished => ImportFinishedNotification::class,
             self::ExportReady => ExportReadyNotification::class,
+            self::SnapshotCoverageLow => SnapshotCoverageLowNotification::class,
         };
     }
 
@@ -59,6 +63,7 @@ enum NotificationKind: string
             self::NewApplication => 'file-user',
             self::ImportFinished => 'file-up',
             self::ExportReady => 'file-down',
+            self::SnapshotCoverageLow => 'network',
         };
     }
 

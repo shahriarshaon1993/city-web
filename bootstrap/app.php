@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AddNoindexHeader;
 use App\Http\Middleware\ApplyRedirects;
+use App\Http\Middleware\CountSnapshotMisses;
 use App\Http\Middleware\EnsureAdminPermission;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleAppearance;
@@ -39,7 +40,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->replace(FrameworkMaintenance::class, PreventRequestsDuringMaintenance::class);
 
         // SEO-ANA-006: error beacons carry no token; the endpoint only writes to the log.
-        $middleware->preventRequestForgery(except: ['internal/client-errors']);
+        // `internal/snapshots` is a workflow, not a browser: it has no token but an HMAC signature (NFR-SEC-11).
+        $middleware->preventRequestForgery(except: ['internal/client-errors', 'internal/snapshots']);
 
         // 10.2: signed-in users who open a guest page (login…) go to the admin home, not the public site.
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
@@ -50,6 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             EnsureUserIsActive::class,
             AddLinkHeadersForPreloadedAssets::class,
+            CountSnapshotMisses::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

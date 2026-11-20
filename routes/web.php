@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\SitemapSection;
+use App\Http\Controllers\Internal\SnapshotController;
 use App\Http\Controllers\Site\BuilderFrameController;
 use App\Http\Controllers\Site\CareerController;
 use App\Http\Controllers\Site\ClientErrorController;
@@ -23,11 +24,21 @@ use App\Http\Controllers\Site\ShortlistController;
 use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\StyleguideController;
 use App\Http\Controllers\Site\ThankYouController;
+use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\HandleAppearance;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\VerifySnapshotSignature;
 use App\Support\Errors\ErrorPage;
 use App\Support\Forms\FormType;
 use App\Support\Pages\ReservedSlugs;
 use App\Support\Publishing\Publishing;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Spatie\Honeypot\ProtectAgainstSpam;
 
 Route::get('/', HomeController::class)->name('home');
@@ -149,6 +160,22 @@ Route::get('projects/{slug}/documents/{document}/download', [ProjectDocumentCont
 Route::post('internal/client-errors', ClientErrorController::class)
     ->middleware('throttle:client-errors')
     ->name('client-errors.store');
+
+// SEO-REN-05 (19.3): the GitHub renderer uploads one rendered page. HMAC-signed, 120/min/IP, no session or cookies.
+Route::post('internal/snapshots', [SnapshotController::class, 'store'])
+    ->middleware(['throttle:snapshots', VerifySnapshotSignature::class])
+    ->withoutMiddleware([
+        EncryptCookies::class,
+        AddQueuedCookiesToResponse::class,
+        StartSession::class,
+        ShareErrorsFromSession::class,
+        PreventRequestForgery::class,
+        HandleAppearance::class,
+        HandleInertiaRequests::class,
+        EnsureUserIsActive::class,
+        AddLinkHeadersForPreloadedAssets::class,
+    ])
+    ->name('internal.snapshots.store');
 
 // Phase 0.2/0.3 UI kit reference; never registered outside local.
 if (app()->isLocal()) {

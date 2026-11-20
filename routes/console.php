@@ -1,6 +1,7 @@
 <?php
 
 use App\Queries\Admin\SystemStatus;
+use App\Support\Ssr\SnapshotGateway;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -18,6 +19,14 @@ Schedule::command('not-found:purge')->dailyAt('03:15');
 
 // SEO-TEC-011 / ARC-012: the nightly sitemap rebuild (publishing also rebuilds them, debounced 2 minutes).
 Schedule::command('sitemaps:generate')->dailyAt('02:00');
+
+// SEO-REN-05: snapshots of old builds and miss counts older than a week go every night.
+Schedule::command('snapshots:purge')->dailyAt('02:20');
+
+// SEO-REN-09: the nightly render (GitHub, 02:30 Asia/Dhaka) is done within ~10 minutes; at 03:00 Dhaka the
+// coverage is measured, the Snapshots / Maintenance / Dashboard screens read it, and below 95 % the people
+// who manage SEO are notified once.
+Schedule::command('snapshots:check --notify')->dailyAt('03:00')->timezone('Asia/Dhaka')->when(SnapshotGateway::active(...));
 
 // SEO-ANA-006: the Errors view keeps the newest 200 groups from the last 30 days.
 Schedule::command('errors:purge')->dailyAt('03:10');

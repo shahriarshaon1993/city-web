@@ -1,0 +1,114 @@
+# SEO-REN-02…04 / DEP-SSR-01: pre-renders the public pages with the Vue SSR bundle and uploads the HTML to
+# the site (shared hosting has no Node). Triggers:
+#   (a) the site's publish hook and "Render now" (repository_dispatch `render-snapshots`, up to 100 paths),
+#   (b) every night at 02:30 Asia/Dhaka (20:30 UTC) for every address in the sitemaps,
+#   (c) after each deploy: the deploy workflow calls this one (workflow_call), or run it by hand.
+# Secrets (Settings → Secrets and variables → Actions): SNAPSHOT_HMAC_SECRET, SNAPSHOT_TOKEN, SITE_URL.
+name: Snapshots
+
+on:
+  repository_dispatch:
+    types: [render-snapshots]
+  schedule:
+    - cron: '30 20 * * *'
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'Paths to render, one per line (for example /projects/lakeview). Empty renders every address in the sitemaps.'
+        required: false
+        default: ''
+  workflow_call:
+    inputs:
+      urls:
+        description: 'Paths to render, one per line. Empty renders every address in the sitemaps.'
+        required: false
+        type: string
+        default: ''
+    secrets:
+      SNAPSHOT_HMAC_SECRET:
+        required: true
+      SNAPSHOT_TOKEN:
+        required: true
+      SITE_URL:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Render and upload
+    runs-on: ubuntu-latest
+    # SEO-REN-10: a full render of 500 pages is budgeted at 6 minutes; the rest is installing and building.
+    timeout-minutes: 25
+    env:
+      SITE_URL: ${{ secrets.SITE_URL }}
+      SNAPSHOT_HMAC_SECRET: ${{ secrets.SNAPSHOT_HMAC_SECRET }}
+      SNAPSHOT_TOKEN: ${{ secrets.SNAPSHOT_TOKEN }}
+      # Paths arrive through the environment, never spliced into the script (they are data, not code).
+      URLS: ${{ github.event_name == 'repository_dispatch' && toJSON(github.event.client_payload.urls) || inputs.urls }}
+      CONCURRENCY: '8'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The Vite build generates the Wayfinder route files with `php artisan wayfinder:generate`; it needs
+      # the application to boot, not a database.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, gd, pdo_sqlite, fileinfo, exif, bcmath, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Prepare a throw-away environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Build the client and server bundles
+        run: npm run build:ssr
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+
+      - name: Start the SSR server
+        run: |
+          node bootstrap/ssr/app.js > ssr.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:13714/health > /dev/null; then
+              echo "SSR server is up"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat ssr.log
+          echo "The SSR server did not start" >&2
+          exit 1
+
+      - name: Render and upload
+        run: node .github/scripts/render-snapshots.mjs
+
+      - name: SSR server log
+        if: failure()
+        run: cat ssr.log || true

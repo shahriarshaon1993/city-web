@@ -10,6 +10,7 @@ use App\Support\Seo\SeoData;
 use App\Support\Settings\Settings;
 use App\Support\Settings\SharedSettings;
 use App\Support\Site\FooterData;
+use App\Support\Ssr\SnapshotGateway;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -49,13 +50,14 @@ class HandleInertiaRequests extends Middleware
      * Handle the incoming request.
      *
      * The admin is never server-side rendered (spec/admin.md §10), and nothing
-     * is when INERTIA_SSR_ENABLED is off (hosting without Node). disableSsr()
-     * replaces the config check, so the flag is folded in here.
+     * is when INERTIA_SSR_ENABLED is off and no snapshot pipeline is set up (hosting
+     * without Node, SEO-REN-03). disableSsr() replaces the config check, so the
+     * flags are folded in here.
      */
     public function handle(Request $request, Closure $next): Response
     {
         Inertia::disableSsr(
-            fn (): bool => ! config('inertia.ssr.enabled') || self::isAdminRequest($request),
+            fn (): bool => self::isAdminRequest($request) || ! (config('inertia.ssr.enabled') || SnapshotGateway::active()),
         );
 
         return parent::handle($request, $next);

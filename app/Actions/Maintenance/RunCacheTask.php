@@ -4,6 +4,7 @@ namespace App\Actions\Maintenance;
 
 use App\Actions\Activity\LogActivity;
 use App\Actions\Seo\GenerateSitemaps;
+use App\Actions\Seo\TriggerSnapshotRender;
 use App\Enums\CacheTask;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
@@ -15,7 +16,11 @@ use Throwable;
  */
 final class RunCacheTask
 {
-    public function __construct(private readonly LogActivity $logActivity, private readonly GenerateSitemaps $generateSitemaps) {}
+    public function __construct(
+        private readonly LogActivity $logActivity,
+        private readonly GenerateSitemaps $generateSitemaps,
+        private readonly TriggerSnapshotRender $triggerSnapshotRender,
+    ) {}
 
     /**
      * @return array{ok: bool, message: string}
@@ -27,6 +32,7 @@ final class RunCacheTask
                 CacheTask::Application => $this->clearApplication(),
                 CacheTask::Rebuild => $this->rebuild(),
                 CacheTask::Sitemaps => $this->sitemaps(),
+                CacheTask::Snapshots => $this->triggerSnapshotRender->handle(),
             };
         } catch (Throwable $exception) {
             report($exception);
