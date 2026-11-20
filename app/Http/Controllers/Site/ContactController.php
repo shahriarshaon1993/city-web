@@ -8,6 +8,7 @@ use App\Queries\Site\SocialContent;
 use App\Support\Blocks\BlockEnvelope;
 use App\Support\Forms\FormOptions;
 use App\Support\Seo\Breadcrumbs;
+use App\Support\Seo\JsonLd\SiteNodes;
 use App\Support\Seo\SeoData;
 use App\Support\Settings\Settings;
 use Illuminate\Http\Request;
@@ -55,7 +56,11 @@ class ContactController extends Controller
             ],
             'project' => $row === null ? null : ['slug' => $row->slug, 'name' => $row->name],
             'subject' => $subject,
-            'seo' => SeoData::page($copy['title'], $copy['description'])->toArray($request),
+            // SEO-SD-003 / SEO-SD-004: the company, one RealEstateAgent per office and the breadcrumb.
+            'seo' => SeoData::page($copy['title'], $copy['description'])
+                ->breadcrumbs(Breadcrumbs::to($copy['title']))
+                ->schema(...SiteNodes::offices())
+                ->toArray($request),
         ]);
     }
 }

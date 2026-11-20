@@ -5,7 +5,7 @@ namespace App\Support\Seo;
 /**
  * DM-SEO on the public side (spec/cms.md §8.5): what an editor typed in the SEO panel wins over the
  * §9.3 templates. The stored array is the cached `seo` part of a page's data (`meta_title`,
- * `meta_description`, `robots`, `canonical_url`, `og_image`).
+ * `meta_description`, `robots`, `canonical_url`, `og_image`, `schema_enabled`).
  */
 final class SeoOverrides
 {
@@ -26,6 +26,10 @@ final class SeoOverrides
 
         if ($robots !== null && $robots !== SeoData::ROBOTS_INDEX) {
             $seo->robots($robots);
+        }
+
+        if (($stored['schema_enabled'] ?? true) === false) {
+            $seo->schemaEnabled(false);
         }
 
         $canonical = self::text($stored['canonical_url'] ?? null);

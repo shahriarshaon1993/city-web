@@ -56,6 +56,7 @@ final class AreaPage
                 'robots' => $seo?->robots,
                 'canonical_url' => $seo?->canonical_url,
                 'og_image' => $seo?->ogImage?->ogUrl() ?? $area->hero?->ogUrl(),
+                'schema_enabled' => $seo->schema_enabled ?? true,
             ],
         ];
     }

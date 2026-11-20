@@ -37,6 +37,8 @@ final class SiteGroups
                     ->help('Shown in the browser tab, in search results and when a page is shared. Up to 60 characters.'),
                 Field::text('tagline', 'Tagline')->max(120)->default('Homes and workplaces built to last')
                     ->help('One short line about the company. Up to 120 characters.'),
+                Field::text('legal_name', 'Legal company name')->max(100)->default('Gemcon City Limited')
+                    ->help('The registered name, sent to search engines as the company name (SEO-SD-001). Up to 100 characters.'),
             ],
             'Logos and icons' => [
                 Field::media('logo_light', 'Logo for dark backgrounds')

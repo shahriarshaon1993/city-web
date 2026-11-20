@@ -12,6 +12,7 @@ use App\Queries\Site\ProjectSearch;
 use App\Support\Catalog\CatalogCopy;
 use App\Support\Search\ProjectFilters;
 use App\Support\Seo\Breadcrumbs;
+use App\Support\Seo\JsonLd\CollectionNodes;
 use App\Support\Seo\SeoData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -74,7 +75,9 @@ class ProjectListingController extends Controller
         $seo = SeoData::page(
             $header['title'].($filters->page > 1 ? " – Page {$filters->page}" : ''),
             $header['description'],
-        )->lcp($firstCover, null, '(min-width:1280px) 400px, (min-width:768px) 45vw, 92vw');
+        )->lcp($firstCover, null, '(min-width:1280px) 400px, (min-width:768px) 45vw, 92vw')
+            ->breadcrumbs($header['breadcrumbs'])
+            ->schema(CollectionNodes::listing(SeoData::cleanUrl($request), $header['title'], $header['description'], $results['projects'], $results['meta']));
 
         if (! $filters->isIndexable()) {
             $seo->noindex()->canonical(SeoData::absoluteUrl($filters->canonicalPath()));

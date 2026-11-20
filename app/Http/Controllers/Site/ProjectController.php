@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Site;
 use App\Http\Controllers\Controller;
 use App\Queries\Site\ProjectDetail;
 use App\Support\Catalog\CatalogCopy;
+use App\Support\Seo\JsonLd\ProjectNodes;
 use App\Support\Seo\ProjectMeta;
 use App\Support\Seo\SeoData;
 use App\Support\Seo\SeoOverrides;
@@ -36,7 +37,7 @@ class ProjectController extends Controller
     /**
      * CMS-PUB-005: the page of an unsaved copy (a pending revision), `noindex,nofollow`.
      *
-     * @param  array{project: array<string, mixed>, meta: ProjectMetaInput, seo: array<string, mixed>}  $page
+     * @param  array{project: array<string, mixed>, meta: ProjectMetaInput, seo: array<string, mixed>, dates: array{published: string|null, modified: string|null}}  $page
      */
     public function preview(Request $request, array $page): Response
     {
@@ -44,7 +45,7 @@ class ProjectController extends Controller
     }
 
     /**
-     * @param  array{project: array<string, mixed>, meta: ProjectMetaInput, seo: array<string, mixed>}  $page
+     * @param  array{project: array<string, mixed>, meta: ProjectMetaInput, seo: array<string, mixed>, dates: array{published: string|null, modified: string|null}}  $page
      */
     private function render(Request $request, array $page, bool $preview = false): Response
     {
@@ -57,7 +58,9 @@ class ProjectController extends Controller
             ProjectMeta::description($page['meta']),
             null,
             $project['cover']['alt'] ?? null,
-        )->lcp($project['cover'], null, '(min-width:1440px) 1440px, 100vw');
+        )->lcp($project['cover'], null, '(min-width:1440px) 1440px, 100vw')
+            ->breadcrumbs($project['breadcrumbs'])
+            ->schema(...ProjectNodes::make($project, $page['dates']));
 
         if ($preview) {
             $seo->robots(SeoData::ROBOTS_NONE);

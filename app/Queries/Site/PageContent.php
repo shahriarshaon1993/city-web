@@ -6,6 +6,8 @@ use App\Models\Page;
 use App\Support\Blocks\BlockResolver;
 use App\Support\Pages\LegalToc;
 use App\Support\Seo\Breadcrumbs;
+use App\Support\Seo\JsonLd\BlockNodes;
+use App\Support\Seo\JsonLd\SiteNodes;
 use App\Support\Seo\SeoData;
 use App\Support\Seo\SeoOverrides;
 use App\Support\Settings\Settings;
@@ -48,8 +50,24 @@ final class PageContent
             'blocks' => $blocks,
             // CMP-HEAD-01: the header starts transparent over a hero or a photo page header.
             'starts_with_hero' => self::startsWithHero($blocks),
-            'seo' => self::seo($page)->lcpFromBlocks($blocks)->toArray($request),
+            'seo' => self::builderSeo($page, $blocks)->toArray($request),
         ];
+    }
+
+    /**
+     * The head of a builder page with its structured data: the offices on Home (SEO-SD-003), the
+     * breadcrumb everywhere else (SEO-SD-004), and what the blocks show (FAQ, leadership, video).
+     *
+     * @param  list<array<string, mixed>>  $blocks
+     */
+    public static function builderSeo(Page $page, array $blocks): SeoData
+    {
+        $seo = self::seo($page)->lcpFromBlocks($blocks)
+            ->schema(...BlockNodes::make($blocks, ($page->published_at ?? $page->updated_at)?->toIso8601String()));
+
+        return $page->slug === Page::HOME
+            ? $seo->schema(...SiteNodes::offices())
+            : $seo->breadcrumbs(Breadcrumbs::to($page->title, $page->breadcrumbParents()));
     }
 
     /**
@@ -77,7 +95,7 @@ final class PageContent
             'body' => $article['body'],
             'toc' => $article['toc'],
             'breadcrumbs' => Breadcrumbs::to($page->title),
-            'seo' => self::seo($page)->toArray($request),
+            'seo' => self::seo($page)->breadcrumbs(Breadcrumbs::to($page->title))->toArray($request),
         ];
     }
 
@@ -97,6 +115,7 @@ final class PageContent
                 'robots' => $meta?->robots,
                 'canonical_url' => $meta?->canonical_url,
                 'og_image' => $meta?->ogImage?->ogUrl(),
+                'schema_enabled' => $meta->schema_enabled ?? true,
             ],
             $home ? (string) $settings['home_title'] : str_replace('{title}', $page->title, (string) $settings['title_template']),
             $home ? (string) $settings['home_description'] : '',

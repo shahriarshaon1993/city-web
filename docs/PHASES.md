@@ -55,7 +55,7 @@ Workflow and commands: see `CLAUDE.md`. A session reads this table + ONE card on
 | 17.3 | Import / export wizard, personal-data export & erase                       | 15.2, 16.4, 17.1 | ✅     |
 | 18.1 | Dashboard home                                                             | 17.1, 15.3     | ✅     |
 | 18.2 | Command palette, errors view, maintenance screen                           | 18.1           | ✅     |
-| 19.1 | Structured data (JSON-LD) & OG images                                      | 17.2           | ⬜     |
+| 19.1 | Structured data (JSON-LD) & OG images                                      | 17.2           | ✅     |
 | 19.2 | Sitemaps & publish hooks                                                   | 19.1           | ⬜     |
 | 19.3 | Snapshot pipeline (pre-rendered HTML on shared hosting)                    | 19.2           | ⬜     |
 | 19.4 | Security headers, CSP, HTTP caching & CDN                                  | 19.3           | ⬜     |
@@ -837,6 +837,15 @@ Workflow and commands: see `CLAUDE.md`. A session reads this table + ONE card on
 **Deps:** 17.2 · **Read:** spec/structured-data.md (all); spec/seo.md SEO-ONP-006..008; spec/cms.md §8.5.
 **Build:** owner approves `spatie/schema-org` 3. One `@graph` builder per page type (Organization, WebSite, RealEstateAgent, BreadcrumbList, RealEstateListing + residence types + Offer only with a visible price, CollectionPage/ItemList, BlogPosting/NewsArticle, FAQPage, Person list, JobPosting, VideoObject); GD-generated fallback OG image at publish.
 **Test:** every page type through Google Rich Results Test and validator.schema.org → 0 errors; a project with hidden prices has no `Offer`; a post without a cover gets a branded OG image.
+
+**Done notes (2026-11-20):**
+- Package `spatie/schema-org` 5.0.2 (the card said 3; owner approved the install). Builders in `app/Support/Seo/JsonLd/`: `SiteNodes` (Organization, WebSite, RealEstateAgent), `BreadcrumbNode`, `ProjectNodes` (+ `ProjectVideoNode`), `CollectionNodes`, `ArticleNode`, `FaqNode`, `JobNode`, `BlockNodes` (page-builder blocks), shared helpers in `Nodes`.
+- `SeoData`: `schema(...$nodes)`, `breadcrumbs()`, `schemaEnabled()`; `toArray` returns one `@graph` (Organization + WebSite + page nodes + BreadcrumbList from the same trail as CMP-BREAD-01). No graph for noindex/preview pages or when DM-SEO `schema_enabled` is off (`SeoOverrides`).
+- Site controllers and `Queries\Site\{PageContent,ProjectDetail,AreaPage}` pass their nodes; hidden prices never reach JSON-LD (no `Offer`, AC-PROJ-01).
+- New setting `legal_name` (Settings → General) feeds the Organization name.
+- OG image: `Actions\Seo\GenerateOgImage` + `Support\Seo\OgImageRenderer` (GD, `resources/fonts/Manrope-Bold.ttf`, 1200 × 630), stored in the media folder "Share images" and set as the SEO share image; never replaces an editor's image; renewed on title change, removed once a real cover exists. Listener `GenerateOgImageOnPublish` on `EntityPublished` (post, project, area; failures are reported, never block publish); backfill with `php artisan seo:og-images`.
+- Later phases: 19.2 sitemaps may reuse the "indexable" rule of `SeoData::graphs`; 19.3 snapshots contain the JSON-LD as rendered; the `seo:og-images` command is not scheduled (listener only). Needs the PHP `gd` extension with FreeType on the host.
+- Check: `docs/checks/19.1-structured-data.php`.
 
 ### 19.2 — Sitemaps & publish hooks
 

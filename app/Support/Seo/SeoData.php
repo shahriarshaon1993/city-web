@@ -2,9 +2,13 @@
 
 namespace App\Support\Seo;
 
+use App\Support\Seo\JsonLd\BreadcrumbNode;
+use App\Support\Seo\JsonLd\Nodes;
+use App\Support\Seo\JsonLd\SiteNodes;
 use App\Support\Settings\Settings;
 use App\Support\Settings\SharedSettings;
 use Illuminate\Http\Request;
+use Spatie\SchemaOrg\Type;
 
 /**
  * The `seo` page prop (resources/js/types/site.ts `Seo`): rendered into the
@@ -13,6 +17,7 @@ use Illuminate\Http\Request;
  *
  * @phpstan-type LcpImage array{image: array<string, mixed>, mobile: array<string, mixed>|null, sizes: string}
  * @phpstan-type ImagePreload array{srcset: string, sizes: string, type: string, media: string|null}
+ * @phpstan-type Crumb array{label: string, url: string|null}
  */
 final class SeoData
 {
@@ -35,7 +40,12 @@ final class SeoData
     private ?string $imageAlt = null;
 
     /** @var list<array<string, mixed>> */
-    private array $jsonLd = [];
+    private array $nodes = [];
+
+    /** @var list<Crumb> */
+    private array $crumbs = [];
+
+    private bool $schemaEnabled = true;
 
     /** @var LcpImage|null */
     private ?array $lcpImage = null;
@@ -157,13 +167,63 @@ final class SeoData
     }
 
     /**
-     * @param  list<array<string, mixed>>  $graph  `[]` until 19.1
+     * Page-specific JSON-LD nodes (SEO-SD-003…015); the Organization, WebSite and BreadcrumbList
+     * nodes are added by `toArray`.
+     *
+     * @param  Type|array<string, mixed>|null  ...$nodes
      */
-    public function jsonLd(array $graph): self
+    public function schema(Type|array|null ...$nodes): self
     {
-        $this->jsonLd = $graph;
+        foreach ($nodes as $node) {
+            if ($node !== null) {
+                $this->nodes[] = Nodes::plain($node);
+            }
+        }
 
         return $this;
+    }
+
+    /**
+     * The breadcrumb trail of the page (SEO-SD-004), the same list CMP-BREAD-01 shows.
+     *
+     * @param  list<Crumb>  $crumbs
+     */
+    public function breadcrumbs(array $crumbs): self
+    {
+        $this->crumbs = $crumbs;
+
+        return $this;
+    }
+
+    /**
+     * DM-SEO `schema_enabled`: an editor can switch the structured data off for one entity.
+     */
+    public function schemaEnabled(bool $enabled): self
+    {
+        $this->schemaEnabled = $enabled;
+
+        return $this;
+    }
+
+    /**
+     * One `@graph` for the page (SEO-SD-*): none for a page that is not indexable (noindex, preview),
+     * or whose editor switched the markup off.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function graphs(Request $request): array
+    {
+        if (! $this->schemaEnabled || $this->robots !== self::ROBOTS_INDEX) {
+            return [];
+        }
+
+        $nodes = [Nodes::plain(SiteNodes::organization()), Nodes::plain(SiteNodes::website()), ...$this->nodes];
+
+        if (count($this->crumbs) > 1) {
+            $nodes[] = Nodes::plain(BreadcrumbNode::make($this->crumbs, rtrim(self::absoluteUrl('/'.$request->path()), '/').'#breadcrumb'));
+        }
+
+        return [['@context' => 'https://schema.org', '@graph' => $nodes]];
     }
 
     /**
@@ -205,7 +265,7 @@ final class SeoData
                 'locale' => 'en_US',
             ],
             'twitter_card' => $image === null ? 'summary' : 'summary_large_image',
-            'json_ld' => $this->jsonLd,
+            'json_ld' => $this->graphs($request),
             'preload' => $this->preloads(),
         ];
     }

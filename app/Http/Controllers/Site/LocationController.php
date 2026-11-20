@@ -11,6 +11,8 @@ use App\Queries\Site\ProjectSearch;
 use App\Support\Catalog\CatalogCopy;
 use App\Support\Search\ProjectFilters;
 use App\Support\Seo\Breadcrumbs;
+use App\Support\Seo\JsonLd\CollectionNodes;
+use App\Support\Seo\JsonLd\Nodes;
 use App\Support\Seo\LocationMeta;
 use App\Support\Seo\ProjectMeta;
 use App\Support\Seo\SeoData;
@@ -60,7 +62,8 @@ class LocationController extends Controller
         $firstImage = $directory[0]['areas'][0]['image'] ?? null;
 
         $seo = SeoData::page($copy['directory_title'], $copy['directory_description'])
-            ->lcp($firstImage, null, '(min-width:1280px) 256px, (min-width:1024px) 21vw, (min-width:640px) 31vw, 46vw');
+            ->lcp($firstImage, null, '(min-width:1280px) 256px, (min-width:1024px) 21vw, (min-width:640px) 31vw, 46vw')
+            ->breadcrumbs(Breadcrumbs::to($copy['directory_title']));
 
         return Inertia::render('Site/Locations', [
             'directory' => [
@@ -199,7 +202,9 @@ class LocationController extends Controller
         // The editor's SEO panel belongs to the area page; an area × segment page keeps the templates.
         $stored = $segment === null ? $page['seo'] : ['og_image' => $page['seo']['og_image'] ?? null];
         $seo = SeoOverrides::apply($stored, LocationMeta::title($area['name'], $area['city'], $noun), LocationMeta::description($intro), null, $hero['alt'] ?? null)
-            ->lcp($hero, null, '100vw');
+            ->lcp($hero, null, '100vw')
+            ->breadcrumbs($breadcrumbs)
+            ->schema(CollectionNodes::area(SeoData::cleanUrl($request), $title, Nodes::text($intro), $area, $page['centre'], $results['projects'], $results['meta']));
 
         if (! $indexable) {
             $seo->noindex();

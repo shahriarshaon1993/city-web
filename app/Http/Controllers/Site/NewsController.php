@@ -10,6 +10,7 @@ use App\Queries\Site\NewsQuery;
 use App\Support\News\NewsCopy;
 use App\Support\Pagination\PageLinks;
 use App\Support\Seo\Breadcrumbs;
+use App\Support\Seo\JsonLd\ArticleNode;
 use App\Support\Seo\SeoData;
 use App\Support\Seo\SeoOverrides;
 use App\Support\Settings\Settings;
@@ -128,6 +129,10 @@ class NewsController extends Controller
         $meta = $post->seoMeta;
         $cover = $article['cover'];
         $settings = Settings::group('seo');
+        $breadcrumbs = Breadcrumbs::to($post->title, [
+            [$copy['index_title'], '/news'],
+            [$article['category']['name'], $article['category']['url']],
+        ]);
 
         // The cover is the page's LCP image (article-cover preset, HERO-012).
         $seo = SeoOverrides::apply(
@@ -137,6 +142,7 @@ class NewsController extends Controller
                 'robots' => $meta?->robots,
                 'canonical_url' => $meta?->canonical_url,
                 'og_image' => $meta?->ogImage?->ogUrl(),
+                'schema_enabled' => $meta->schema_enabled ?? true,
             ],
             str_replace('{title}', $post->title, (string) $settings['title_template']),
             $post->excerpt,
@@ -144,7 +150,9 @@ class NewsController extends Controller
             $cover['alt'] ?? null,
         )
             ->lcp($cover, null, '(min-width:1024px) 960px, 100vw')
-            ->article();
+            ->article()
+            ->breadcrumbs($breadcrumbs)
+            ->schema(ArticleNode::make($post, $article, $meta?->ogImage?->ogUrl() ?? $post->cover?->ogUrl()));
 
         if ($preview) {
             $seo->noindex(false);
@@ -154,10 +162,7 @@ class NewsController extends Controller
             'article' => $article,
             'related' => NewsQuery::related($post),
             'share' => NewsCopy::share($post->slug, $post->title),
-            'breadcrumbs' => Breadcrumbs::to($post->title, [
-                [$copy['index_title'], '/news'],
-                [$article['category']['name'], $article['category']['url']],
-            ]),
+            'breadcrumbs' => $breadcrumbs,
             'copy' => $copy,
             'seo' => $seo->toArray($request),
         ]);
@@ -181,7 +186,8 @@ class NewsController extends Controller
         $title = $archive['kind'] === 'index' ? $copy['index_title'] : $archive['title'];
 
         $seo = SeoData::page($page > 1 ? "{$title} – Page {$page}" : $title, $archive['description'])
-            ->lcp($lead, null, '(min-width:1280px) 720px, (min-width:1024px) 58vw, 92vw');
+            ->lcp($lead, null, '(min-width:1280px) 720px, (min-width:1024px) 58vw, 92vw')
+            ->breadcrumbs($archive['breadcrumbs']);
 
         if (! $archive['indexable']) {
             $seo->noindex();

@@ -13,6 +13,8 @@ use App\Queries\Site\CareersQuery;
 use App\Queries\Site\PageContent;
 use App\Support\Careers\CareersCopy;
 use App\Support\Leads\LeadContext;
+use App\Support\Seo\Breadcrumbs;
+use App\Support\Seo\JsonLd\JobNode;
 use App\Support\Seo\SeoData;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -59,7 +61,7 @@ class CareerController extends Controller
         $roles = $jobs->filter(fn (JobPost $job): bool => $this->matches($values[$job->id], $active))->values();
         $blocks = PageContent::blocksOf(PageContent::find('careers'));
 
-        $seo = SeoData::page($copy['title'], $copy['description'])->lcpFromBlocks($blocks);
+        $seo = SeoData::page($copy['title'], $copy['description'])->lcpFromBlocks($blocks)->breadcrumbs(Breadcrumbs::to($copy['title']));
 
         if ($active !== []) {
             $seo->noindex()->canonical(SeoData::absoluteUrl('/careers'));
@@ -96,7 +98,12 @@ class CareerController extends Controller
 
         $copy = CareersCopy::labels();
         $detail = JobPostResource::make($job)->resolve($request);
-        $seo = $this->seoFor($job);
+        $seo = $this->seoFor($job)->breadcrumbs($detail['breadcrumbs']);
+
+        // SEO-SD-014: an open job only; a closed one is noindex anyway.
+        if ($detail['is_open']) {
+            $seo->schema(JobNode::make($job, $detail));
+        }
 
         // PG-16: indexable while open only.
         if (! $detail['is_open'] || $preview) {
@@ -146,6 +153,8 @@ class CareerController extends Controller
         if (filled($meta?->canonical_url)) {
             $seo->canonical($meta->canonical_url);
         }
+
+        $seo->schemaEnabled($meta->schema_enabled ?? true);
 
         if ($meta?->ogImage !== null) {
             $seo->image($meta->ogImage->ogUrl());

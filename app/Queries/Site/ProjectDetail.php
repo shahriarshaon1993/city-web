@@ -26,11 +26,12 @@ final class ProjectDetail
     public const int GONE_DAYS = 90;
 
     /**
-     * @return array{project: array<string, mixed>, meta: ProjectMetaInput, seo: array<string, mixed>}|null
+     * @return array{project: array<string, mixed>, meta: ProjectMetaInput, seo: array<string, mixed>, dates: array{published: string|null, modified: string|null}}|null
      */
     public static function find(string $slug): ?array
     {
-        $payload = CatalogCache::remember("projects:detail:{$slug}", CatalogCache::PAGE_TTL, fn (): ?array => self::build($slug));
+        // `detail2`: the payload gained `dates` in 19.1, so entries cached in the old shape are never read.
+        $payload = CatalogCache::remember("projects:detail2:{$slug}", CatalogCache::PAGE_TTL, fn (): ?array => self::build($slug));
 
         return $payload === null ? null : self::withEnquiry($payload, $slug);
     }
@@ -39,7 +40,7 @@ final class ProjectDetail
      * CMS-PUB-005: the same page data for a project that is not (or not yet) public, read from an
      * unsaved copy built from a revision (`ProjectHydrator`). Never cached.
      *
-     * @return array{project: array<string, mixed>, meta: ProjectMetaInput, seo: array<string, mixed>}
+     * @return array{project: array<string, mixed>, meta: ProjectMetaInput, seo: array<string, mixed>, dates: array{published: string|null, modified: string|null}}
      */
     public static function preview(Project $project): array
     {
@@ -47,8 +48,8 @@ final class ProjectDetail
     }
 
     /**
-     * @param  array{project: array<string, mixed>, meta: ProjectMetaInput, seo: array<string, mixed>, enquiry: array<string, mixed>}  $payload
-     * @return array{project: array<string, mixed>, meta: ProjectMetaInput, seo: array<string, mixed>}
+     * @param  array{project: array<string, mixed>, meta: ProjectMetaInput, seo: array<string, mixed>, dates: array{published: string|null, modified: string|null}, enquiry: array<string, mixed>}  $payload
+     * @return array{project: array<string, mixed>, meta: ProjectMetaInput, seo: array<string, mixed>, dates: array{published: string|null, modified: string|null}}
      */
     private static function withEnquiry(array $payload, string $slug): array
     {
@@ -60,7 +61,7 @@ final class ProjectDetail
             'whatsapp_text' => "Hi, I'm interested in {$base['name']}. ".url('/projects/'.$slug),
         ];
 
-        return ['project' => $project, 'meta' => $payload['meta'], 'seo' => $payload['seo']];
+        return ['project' => $project, 'meta' => $payload['meta'], 'seo' => $payload['seo'], 'dates' => $payload['dates']];
     }
 
     /**
@@ -93,7 +94,7 @@ final class ProjectDetail
     }
 
     /**
-     * @return array{project: array<string, mixed>, meta: ProjectMetaInput, seo: array<string, mixed>, enquiry: array<string, mixed>}|null
+     * @return array{project: array<string, mixed>, meta: ProjectMetaInput, seo: array<string, mixed>, dates: array{published: string|null, modified: string|null}, enquiry: array<string, mixed>}|null
      */
     private static function build(string $slug): ?array
     {
@@ -110,7 +111,7 @@ final class ProjectDetail
      * Page data of a project with its relations loaded (location.parent, cover.media, amenities,
      * unitTypes, nearbyPlaces, documents, progressUpdates.photos.media, seoMeta.ogImage.media).
      *
-     * @return array{project: array<string, mixed>, meta: ProjectMetaInput, seo: array<string, mixed>, enquiry: array<string, mixed>}
+     * @return array{project: array<string, mixed>, meta: ProjectMetaInput, seo: array<string, mixed>, dates: array{published: string|null, modified: string|null}, enquiry: array<string, mixed>}
      */
     private static function fromModel(Project $project): array
     {
@@ -151,6 +152,12 @@ final class ProjectDetail
                 'robots' => $seo?->robots,
                 'canonical_url' => $seo?->canonical_url,
                 'og_image' => $seo?->ogImage?->ogUrl() ?? $project->cover?->ogUrl(),
+                'schema_enabled' => $seo->schema_enabled ?? true,
+            ],
+            // SEO-SD-005 datePosted (first publish) and dateModified.
+            'dates' => [
+                'published' => $project->published_at?->toIso8601String(),
+                'modified' => $project->updated_at?->toIso8601String(),
             ],
             'enquiry' => [
                 'name' => $project->name,
