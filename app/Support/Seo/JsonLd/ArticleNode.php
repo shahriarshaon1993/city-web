@@ -19,7 +19,7 @@ final class ArticleNode
     {
         $news = in_array($post->category?->slug, ['news', 'press-releases', 'press-release'], true);
         $url = (string) Nodes::absolute($article['url']);
-        $author = $article['author']['name'] ?? NewsCopy::DEFAULT_AUTHOR;
+        $author = $article['author']['name'] ?? NewsCopy::defaultAuthor();
 
         return ($news ? Schema::newsArticle() : Schema::blogPosting())
             ->headline((string) $article['title'])
@@ -27,7 +27,7 @@ final class ArticleNode
             ->image(array_values(array_filter([Nodes::absolute($ogImageUrl), Nodes::imageUrl($article['cover'])])) ?: null)
             ->datePublished(Nodes::moment($post->published_at))
             ->dateModified(Nodes::moment($post->updated_at ?? $post->published_at))
-            ->setProperty('author', $author === NewsCopy::DEFAULT_AUTHOR ? Nodes::organization() : Schema::person()->name((string) $author))
+            ->setProperty('author', $author === NewsCopy::defaultAuthor() ? Nodes::organization() : Schema::person()->name((string) $author))
             ->setProperty('publisher', Nodes::organization())
             ->mainEntityOfPage($url);
     }

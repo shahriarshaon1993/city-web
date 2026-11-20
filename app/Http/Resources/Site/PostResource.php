@@ -28,7 +28,7 @@ class PostResource extends NewsCardResource
         return [
             ...parent::toArray($request),
             'body' => PostBody::render($this->body, NewsCopy::labels()['watch_video']),
-            'author' => ['name' => $this->author_user_id === null ? NewsCopy::DEFAULT_AUTHOR : $this->author->name, 'role' => ''],
+            'author' => ['name' => $this->author_user_id === null ? NewsCopy::defaultAuthor() : $this->author->name, 'role' => ''],
             'tags' => $this->tags->map(fn ($tag): array => ['name' => $tag->name, 'slug' => $tag->slug, 'url' => $tag->path()])->values()->all(),
             'projects' => $projectIds === [] ? [] : ProjectCards::byIds($projectIds),
         ];

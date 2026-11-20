@@ -4,6 +4,7 @@ namespace App\Support\Settings;
 
 use App\Models\User;
 use App\Support\Settings\Definitions\FormGroups;
+use App\Support\Settings\Definitions\PageCopyGroups;
 use App\Support\Settings\Definitions\SiteGroups;
 use App\Support\Settings\Definitions\SystemGroups;
 
@@ -25,7 +26,7 @@ final class SettingsRegistry
         if (self::$groups === null) {
             self::$groups = [];
 
-            foreach ([...SiteGroups::all(), ...FormGroups::all(), ...SystemGroups::all()] as $group) {
+            foreach ([...SiteGroups::all(), ...PageCopyGroups::all(), ...FormGroups::all(), ...SystemGroups::all()] as $group) {
                 self::$groups[$group->key] = $group;
             }
         }

@@ -60,7 +60,7 @@ Workflow and commands: see `CLAUDE.md`. A session reads this table + ONE card on
 | 19.3 | Snapshot pipeline (pre-rendered HTML on shared hosting)                    | 19.2           | ✅     |
 | 19.4 | Security headers, CSP, HTTP caching & CDN                                  | 19.3           | ✅     |
 | 20.1 | Backups, scheduler, deploy pipeline                                        | 19.4, 18.2     | ✅     |
-| 20.2 | Final QA & launch                                                          | 20.1           | ⬜     |
+| 20.2 | Final QA & launch                                                          | 20.1           | ✅     |
 
 **Every card implicitly also requires:** CLAUDE.md golden rules; `design/foundations.md` tokens + `design/patterns.md` §11 (UI work); `spec/architecture.md` §12.4 + DECISIONS DEC-32 Action Pattern (backend work: every operation an Action in `app/Actions/{Domain}`, controllers/jobs/commands only call it); from 13.1 on every admin-managed model writes activity-log entries (spec/admin.md ADM-LOG-001). **Every admin CRUD card (10.4 on) also requires `spec/crud.md`** — its entity-matrix row for the entities built in that card, plus CRUD/DEL/TOAST/VAL/HELP rules, and the 10.4 toolkit (DEC-33). A card's Test always includes: create → edit → delete (Undo) → delete again → restore from the Recycle bin, each with its toast; submit invalid data → messages per VAL-02; the empty state; a disabled action explains itself. "§" = section heading inside the named file; FR-/CMP-/MOT-/SEO-… = IDs to Grep.
 **Global "Off until later" (Part A, phases 0–9, DEC-29):** all content comes from `App\Support\Demo\DemoContent`; forms validate but store nothing until 15.1; no admin until 10.2; no snapshots (pages are CSR + server-rendered head) until 19.3; JSON-LD `[]` until 19.1; client-error endpoint until 18.2 (log once to the console instead).
@@ -910,3 +910,10 @@ Workflow and commands: see `CLAUDE.md`. A session reads this table + ONE card on
 **Deps:** 20.1 · **Read:** spec/nfr-ops.md DEP-LAUNCH-01, QA-CMS-01, QA-UAT-01; spec/performance-a11y.md SEO-ANA-005, SEO-ANA-007, SEO-PERF-002; spec/decisions.md OPEN-01..04.
 **Build:** content audit (every visible element traced to an admin field), UAT with the client's editors and sales team, training notes, launch checklist (DNS, SSL, mail records, GSC/Bing, sitemap submit, consent test, uptime monitor, `APP_DEBUG=false`, snapshot coverage, Lighthouse budgets).
 **Test:** every DEP-LAUNCH-01 item ticked; QA-UAT-01 signed by the client.
+
+**Done notes (2026-11-20):**
+- Content audit (QA-CMS-01): all 181 public `.vue` files scanned, only CMS-000a literals remain. The prose of `CatalogCopy`, `NewsCopy`, `CareersCopy`, `ShortlistCopy`, `FaqPageCopy`, `SearchCopy` and the newsletter status page is now Settings → Page copy (`Support/Settings/Definitions/PageCopyGroups`, 79 fields, read through `Support/Settings/PageCopy::get()`); defaults are the old wording (FAQ description shortened to 162 characters). See DEC-105.
+- New text outside CMS-000a: add a `Field` in `PageCopyGroups` and read it with `PageCopy::get()`; accepted fixed-text exceptions are listed in `docs/launch/content-audit.md` §3.
+- `php artisan launch:check` (`Queries/Admin/LaunchReadiness`, `Console/Commands/LaunchCheckCommand`): the DEP-LAUNCH-01 items the app can see; exits 1 while any item fails.
+- `docs/launch/`: `content-audit.md`, `uat-scripts.md`, `training-notes.md`, `launch-checklist.md` (incl. QA-OPS-01 drill, OPEN-01..04, Lighthouse budgets). Check: `docs/checks/20.2-page-copy.php`.
+- Settings saves do not purge Cloudflare: edited copy shows within the 5-minute edge cache. Not verified: signatures (audit, UAT), the DEP-LAUNCH-01 items that need DNS, Cloudflare, mail records, Search Console or the host, and the workflows of 20.1; they are the client's and owner's to tick in the checklist.

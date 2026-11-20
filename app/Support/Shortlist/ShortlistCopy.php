@@ -2,6 +2,9 @@
 
 namespace App\Support\Shortlist;
 
+use App\Support\Catalog\CatalogCopy;
+use App\Support\Settings\PageCopy;
+
 /**
  * Shortlist and compare (PG-20 / PG-21, FR-SHORT-002/003) template copy and the `?ids=` parsing; the
  * projects themselves come from App\Queries\Site\ShortlistProjects.
@@ -15,32 +18,32 @@ final class ShortlistCopy
     public const int COMPARE_MAX = 3;
 
     /**
-     * PG-20 / PG-21 copy (template text; Settings in 16.x).
+     * PG-20 / PG-21 copy: the prose is read from Settings → Page copy, the rest are fixed labels (CMS-000a).
      *
      * @return array<string, string>
      */
     public static function copy(): array
     {
         return [
-            'shortlist_title' => 'Your shortlist',
-            'shortlist_description' => 'The projects you saved on this device.',
-            'shortlist_note' => 'Saved on this device only. Clearing your browser data removes the list.',
-            'shortlist_empty_title' => 'Nothing saved yet',
-            'shortlist_empty_body' => 'Tap the heart on any project to keep it here and compare it later.',
-            'shortlist_unavailable_body' => 'Your browser does not allow this site to save data, so the shortlist cannot be kept. Private browsing often causes this.',
+            'shortlist_title' => PageCopy::get('shortlist_title'),
+            'shortlist_description' => PageCopy::get('shortlist_description'),
+            'shortlist_note' => PageCopy::get('shortlist_note'),
+            'shortlist_empty_title' => PageCopy::get('shortlist_empty_title'),
+            'shortlist_empty_body' => PageCopy::get('shortlist_empty_body'),
+            'shortlist_unavailable_body' => PageCopy::get('shortlist_unavailable_body'),
             'shortlist_enquire_overline' => 'Your shortlist',
-            'shortlist_enquire_title' => 'Enquire about your shortlist',
-            'shortlist_enquire_text' => 'Choose the projects you want to hear about. Our sales team calls you back within one working day.',
-            'shortlist_compare_hint' => 'Tick “Compare” on two or three projects to compare them.',
-            'compare_title' => 'Compare projects',
-            'compare_description' => 'Compare up to three Gemcon City projects side by side.',
-            'compare_intro' => 'The key facts of up to three projects, side by side. Remove a project or add another at any time.',
-            'compare_empty_title' => 'Choose projects to compare',
-            'compare_empty_body' => 'Tick “Compare” on two or three project cards, then open the comparison from the bar at the bottom of the screen.',
+            'shortlist_enquire_title' => PageCopy::get('shortlist_enquire_title'),
+            'shortlist_enquire_text' => PageCopy::get('shortlist_enquire_text'),
+            'shortlist_compare_hint' => PageCopy::get('shortlist_compare_hint'),
+            'compare_title' => PageCopy::get('compare_title'),
+            'compare_description' => PageCopy::get('compare_description'),
+            'compare_intro' => PageCopy::get('compare_intro'),
+            'compare_empty_title' => PageCopy::get('compare_empty_title'),
+            'compare_empty_body' => PageCopy::get('compare_empty_body'),
             'compare_legend' => 'Tinted rows: the values differ',
             'compare_add' => 'Add a project',
             'compare_amenities' => 'Amenities',
-            'price_on_request' => 'Price on request',
+            'price_on_request' => CatalogCopy::priceOnRequest(),
         ];
     }
 

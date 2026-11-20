@@ -3,15 +3,19 @@
 namespace App\Support\News;
 
 use App\Support\Seo\SeoData;
+use App\Support\Settings\PageCopy;
 
 /**
  * Labels and headings of PG-12…14 (CMS-000a: copy comes from props, not from Vue) and the share links of
- * CMP-SHARE-01. Not content: nothing here is edited in the admin.
+ * CMP-SHARE-01. The prose is read from Settings → Page copy (CMS-000); headings and button labels are fixed (CMS-000a).
  */
 final class NewsCopy
 {
-    /** The byline of a post with no author chosen. */
-    public const string DEFAULT_AUTHOR = 'Gemcon City editorial team';
+    /** The byline of a post with no author chosen (Settings → Page copy). */
+    public static function defaultAuthor(): string
+    {
+        return PageCopy::get('news_default_author');
+    }
 
     /**
      * @return array<string, string>
@@ -19,30 +23,30 @@ final class NewsCopy
     public static function labels(): array
     {
         return [
-            'index_title' => 'News and insights',
-            'index_intro' => 'Construction updates, buying guides and announcements from Gemcon City Limited.',
-            'index_description' => 'Construction progress, buying guides, events and announcements from Gemcon City Limited, a Bangladeshi real-estate developer.',
+            'index_title' => PageCopy::get('news_title'),
+            'index_intro' => PageCopy::get('news_intro'),
+            'index_description' => PageCopy::get('news_description'),
             'all_label' => 'All',
             'categories_label' => 'Categories',
             'tag_title' => 'Tagged “{tag}”',
-            'tag_intro' => 'Articles tagged {tag}.',
-            'tag_description' => 'Gemcon City articles tagged {tag}.',
+            'tag_intro' => PageCopy::get('news_tag_intro'),
+            'tag_description' => PageCopy::get('news_tag_description'),
             'empty_title' => 'No articles here yet',
-            'empty_body' => 'Nothing has been published in this section. Read all of our news instead.',
+            'empty_body' => PageCopy::get('news_empty_body'),
             'empty_action' => 'All news',
             'by_label' => 'By',
             'projects_heading' => 'Projects in this article',
             'tags_label' => 'Tagged',
             'related_heading' => 'Keep reading',
             'related_view_all' => 'All news',
-            'newsletter_heading' => 'Construction updates and buying guides, once a month',
-            'newsletter_text' => 'New launches, progress photos and plain-language guides. No spam, unsubscribe any time.',
+            'newsletter_heading' => PageCopy::get('news_newsletter_heading'),
+            'newsletter_text' => PageCopy::get('news_newsletter_text'),
             'share_heading' => 'Share this article',
             'share_copy_label' => 'Copy link',
             'share_copied' => 'Link copied',
             'share_failed' => 'Could not copy the link. Copy it from the address bar instead.',
             'watch_video' => 'Watch the video on YouTube',
-            'rss_title' => 'Gemcon City news',
+            'rss_title' => PageCopy::get('news_rss_title'),
         ];
     }
 

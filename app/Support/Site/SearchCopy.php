@@ -2,6 +2,8 @@
 
 namespace App\Support\Site;
 
+use App\Support\Settings\PageCopy;
+
 /**
  * Labels and copy of the search page PG-19 (CMS-000a). The results come from `Queries\Site\SiteSearch`.
  */
@@ -15,7 +17,7 @@ final class SearchCopy
         return [
             'title' => 'Search',
             'results_title' => 'Results for “{q}”',
-            'description' => 'Search Gemcon City projects, news and pages.',
+            'description' => PageCopy::get('search_description'),
             'label' => 'Search the site',
             'placeholder' => 'Projects, areas, news…',
             'submit' => 'Search',
@@ -28,7 +30,7 @@ final class SearchCopy
             'news_see_all' => 'All news',
             'pages_heading' => 'Pages',
             'empty_title' => 'No results for “{q}”',
-            'empty_body' => 'Check the spelling, or try a broader word such as an area name.',
+            'empty_body' => PageCopy::get('search_empty_body'),
             'suggestions_heading' => 'Popular areas',
             'suggestion_count' => '{n} projects',
         ];

@@ -51,7 +51,7 @@ class ProjectCardResource extends JsonResource
             'baths_max' => $project->baths_max,
             'land_katha' => $katha !== null && floor($katha) === $katha ? (int) $katha : $katha,
             'price_from_bdt' => $price,
-            'price_note' => $price === null ? ($project->price_note ?: CatalogCopy::PRICE_ON_REQUEST) : null,
+            'price_note' => $price === null ? ($project->price_note ?: CatalogCopy::priceOnRequest()) : null,
         ];
     }
 }

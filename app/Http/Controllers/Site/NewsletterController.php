@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Site\NewsletterRequest;
 use App\Support\Leads\LeadContext;
 use App\Support\Seo\SeoData;
+use App\Support\Settings\PageCopy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -21,13 +22,6 @@ use Inertia\Response;
  */
 class NewsletterController extends Controller
 {
-    /** Copy of the status page: spec/leads.md "Newsletter" has none, so it lives here with the logic. */
-    private const array STATUS_COPY = [
-        'confirmed' => ['title' => 'Subscription confirmed', 'message' => 'Thank you. You will now receive project updates from us.'],
-        'unsubscribed' => ['title' => 'You are unsubscribed', 'message' => 'We will not send you project updates any more.'],
-        'invalid' => ['title' => 'This link is not valid', 'message' => 'It may be mistyped or no longer in use. You can sign up again from the footer of any page.'],
-    ];
-
     public function store(NewsletterRequest $request, SubscribeToNewsletter $subscribe): RedirectResponse
     {
         $subscribe->handle(
@@ -51,7 +45,8 @@ class NewsletterController extends Controller
 
     private function status(Request $request, string $state): Response
     {
-        $copy = self::STATUS_COPY[$state];
+        // The wording is Settings → Page copy → Newsletter confirmation pages (CMS-000).
+        $copy = ['title' => PageCopy::get("newsletter_{$state}_title"), 'message' => PageCopy::get("newsletter_{$state}_message")];
 
         return Inertia::render('Site/NewsletterStatus', [
             'state' => $state,

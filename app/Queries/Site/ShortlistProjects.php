@@ -62,7 +62,7 @@ final class ShortlistProjects
             $fact('parking', 'Car parks', fn (array $d, array $f): ?string => is_int($f['car_parks']) ? Format::number($f['car_parks']) : null),
             $fact('lifts', 'Lifts', fn (array $d, array $f): ?string => is_int($f['lifts']) ? Format::number($f['lifts']) : null),
             // AC-PROJ-01: price_from_bdt is already null when the project hides its price.
-            $fact('price', 'Price from', fn (array $d): string => $d['price_from_bdt'] === null ? CatalogCopy::PRICE_ON_REQUEST : Format::bdtCompact($d['price_from_bdt'])),
+            $fact('price', 'Price from', fn (array $d): string => $d['price_from_bdt'] === null ? CatalogCopy::priceOnRequest() : Format::bdtCompact($d['price_from_bdt'])),
         ];
 
         $amenities = [];
