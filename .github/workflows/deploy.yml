@@ -1,0 +1,170 @@
+# DEP-CD-01 / DEC-27: builds a release and switches the host to it. No test or lint step (DEC-27).
+#   - A tag `v*` on `main` deploys to the `production` environment.
+#   - "Run workflow" deploys the chosen branch or tag to `staging` (default) or `production`.
+# Each GitHub Environment holds its own secrets and variables:
+#   secrets   DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY (private key, no passphrase), DEPLOY_KNOWN_HOSTS
+#             (output of `ssh-keyscan -p PORT HOST`, pinned so the host key is never trusted blindly)
+#   variables DEPLOY_PATH (absolute app folder on the host), DEPLOY_PORT (default 22), DEPLOY_PHP (default php)
+# Without SSH on the hosting plan (OPEN-02) download the `release-*` artifact of a run, unpack it in the
+# host's file manager and follow the manual steps in docs/PHASES.md 20.1.
+name: Deploy
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Where to deploy'
+        type: choice
+        options: [staging, production]
+        default: staging
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.event_name == 'push' && 'production' || inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      release: ${{ steps.meta.outputs.release }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # DEP-CD-01: production releases come from main only.
+      - name: Tag must be on main
+        if: github.event_name == 'push'
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "Tag $GITHUB_REF_NAME is not on main; nothing was deployed." >&2
+            exit 1
+          fi
+
+      - id: meta
+        run: echo "release=$(date -u +%Y%m%d%H%M%S)" >> "$GITHUB_OUTPUT"
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, gd, pdo_sqlite, fileinfo, exif, bcmath, zip
+          tools: composer:v2
+          coverage: none
+
+      # The Vite build generates the Wayfinder route files with `php artisan`; it needs the application to
+      # boot (with dev packages), not a database.
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Prepare a throw-away environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Build the assets
+        run: npm run build
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+
+      - name: Production dependencies only
+        run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress --prefer-dist
+
+      - name: Pack the release
+        run: |
+          rm -f .env
+          tar --create --gzip --file release.tar.gz \
+            --exclude=./node_modules --exclude=./.git --exclude=./.github --exclude=./tests --exclude=./docs \
+            --exclude=./storage --exclude=./resources/js --exclude=./resources/css --exclude=./bootstrap/ssr \
+            --exclude=./public/hot --exclude=./public/storage --exclude=./public/sitemaps --exclude=./public/sitemap.xml \
+            --exclude='./.env*' --exclude=./release.tar.gz \
+            .
+          mkdir release-files && tar --extract --gzip --file release.tar.gz --directory release-files
+          (cd release-files && zip -qr ../release.zip .)
+          ls -lh release.tar.gz release.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ steps.meta.outputs.release }}
+          path: |
+            release.tar.gz
+            release.zip
+          retention-days: 14
+
+  deploy:
+    name: Deploy to ${{ github.event_name == 'push' && 'production' || inputs.environment }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ github.event_name == 'push' && 'production' || inputs.environment }}
+    env:
+      RELEASE: ${{ needs.build.outputs.release }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+      DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+      PHP_BIN: ${{ vars.DEPLOY_PHP || 'php' }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-${{ needs.build.outputs.release }}
+
+      - name: Prepare SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          {
+            echo "Host target"
+            echo "  HostName $DEPLOY_HOST"
+            echo "  User $DEPLOY_USER"
+            echo "  Port $DEPLOY_PORT"
+            echo "  IdentityFile ~/.ssh/deploy_key"
+            echo "  IdentitiesOnly yes"
+            echo "  StrictHostKeyChecking yes"
+          } > ~/.ssh/config
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+
+      - name: Upload and unpack the release
+        run: |
+          ssh target "mkdir -p '$DEPLOY_PATH/releases/$RELEASE'"
+          scp release.tar.gz "target:$DEPLOY_PATH/releases/$RELEASE.tar.gz"
+          ssh target "cd '$DEPLOY_PATH/releases/$RELEASE' && tar --extract --gzip --file '../$RELEASE.tar.gz' && rm '../$RELEASE.tar.gz'"
+
+      - name: Migrate, cache, switch
+        run: ssh target "DEPLOY_PATH='$DEPLOY_PATH' RELEASE='$RELEASE' PHP_BIN='$PHP_BIN' bash -s" < .github/scripts/deploy-release.sh

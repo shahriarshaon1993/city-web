@@ -7,6 +7,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
@@ -24,6 +25,9 @@ final class SystemStatus
 
     /** A scheduler that has not run for this many minutes is reported as stopped. */
     private const int SCHEDULER_STALE_MINUTES = 5;
+
+    /** A backup older than this is reported as late (nightly run + slack). */
+    private const int BACKUP_STALE_HOURS = 26;
 
     /**
      * @return list<array{label: string, value: string, status: string, hint: string|null}>
@@ -54,6 +58,7 @@ final class SystemStatus
             $this->queue(),
             $this->failedJobs(),
             $this->scheduler(),
+            $this->backup(),
             $this->disk(),
             $this->errors(),
         ];
@@ -148,6 +153,39 @@ final class SystemStatus
             'Last run '.$last->diffForHumans(),
             $stale ? 'warning' : 'ok',
             $stale ? 'It has stopped. Publishing, notifications and the queue depend on it; they also pause while maintenance mode is on.' : null,
+        );
+    }
+
+    /**
+     * NFR-BAK-01: the newest archive on the `backups` disk; older than 26 hours means last night's run did not finish.
+     *
+     * @return array{label: string, value: string, status: string, hint: string|null}
+     */
+    private function backup(): array
+    {
+        try {
+            $disk = Storage::disk('backups');
+            $newest = collect($disk->allFiles())
+                ->filter(fn (string $path): bool => str_ends_with($path, '.zip'))
+                ->map(fn (string $path): array => ['at' => $disk->lastModified($path), 'size' => $disk->size($path)])
+                ->sortByDesc('at')
+                ->first();
+        } catch (Throwable) {
+            return $this->row('Last backup', 'Unavailable', 'warning');
+        }
+
+        if ($newest === null) {
+            return $this->row('Last backup', 'None yet', app()->isProduction() ? 'warning' : 'muted', 'The nightly backup runs at 03:00 (Asia/Dhaka). Run php artisan backup:run to make the first one.');
+        }
+
+        $at = Carbon::createFromTimestamp($newest['at']);
+        $stale = $at->lt(now()->subHours(self::BACKUP_STALE_HOURS));
+
+        return $this->row(
+            'Last backup',
+            $at->diffForHumans().', '.$this->bytes($newest['size']),
+            $stale ? 'warning' : 'ok',
+            $stale ? 'No new backup for more than a day. Check the mysqldump path (DB_DUMP_BINARY_PATH), the free disk space and that the scheduler runs.' : null,
         );
     }
 

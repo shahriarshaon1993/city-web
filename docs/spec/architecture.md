@@ -20,7 +20,7 @@ npm versions were read from the npm registry on 25 Oct 2026. PHP versions were r
 | Backend | `spatie/laravel-medialibrary` | 11.23.10 | Laravel 12/13, PHP 8.2–8.5 |
 | Backend | `spatie/laravel-sitemap` | 7.x (lock) | |
 | Backend | `spatie/laravel-activitylog` | 4.x (lock) | |
-| Backend | `spatie/laravel-backup` | 9.x (lock) | |
+| Backend | `spatie/laravel-backup` | 10.5.0 (lock; 9.x does not support Laravel 13) | |
 | Backend | `spatie/laravel-honeypot` | 4.x (lock) | |
 | Backend | `spatie/laravel-query-builder` | 6.x (lock) | Table filters/sorts allowlists |
 | Backend | `spatie/schema-org` | 3.x (lock) | JSON-LD builders |

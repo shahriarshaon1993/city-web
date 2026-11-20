@@ -59,7 +59,7 @@ Workflow and commands: see `CLAUDE.md`. A session reads this table + ONE card on
 | 19.2 | Sitemaps & publish hooks                                                   | 19.1           | ✅     |
 | 19.3 | Snapshot pipeline (pre-rendered HTML on shared hosting)                    | 19.2           | ✅     |
 | 19.4 | Security headers, CSP, HTTP caching & CDN                                  | 19.3           | ✅     |
-| 20.1 | Backups, scheduler, deploy pipeline                                        | 19.4, 18.2     | ⬜     |
+| 20.1 | Backups, scheduler, deploy pipeline                                        | 19.4, 18.2     | ✅     |
 | 20.2 | Final QA & launch                                                          | 20.1           | ⬜     |
 
 **Every card implicitly also requires:** CLAUDE.md golden rules; `design/foundations.md` tokens + `design/patterns.md` §11 (UI work); `spec/architecture.md` §12.4 + DECISIONS DEC-32 Action Pattern (backend work: every operation an Action in `app/Actions/{Domain}`, controllers/jobs/commands only call it); from 13.1 on every admin-managed model writes activity-log entries (spec/admin.md ADM-LOG-001). **Every admin CRUD card (10.4 on) also requires `spec/crud.md`** — its entity-matrix row for the entities built in that card, plus CRUD/DEL/TOAST/VAL/HELP rules, and the 10.4 toolkit (DEC-33). A card's Test always includes: create → edit → delete (Undo) → delete again → restore from the Recycle bin, each with its toast; submit invalid data → messages per VAL-02; the empty state; a disabled action explains itself. "§" = section heading inside the named file; FR-/CMP-/MOT-/SEO-… = IDs to Grep.
@@ -897,6 +897,13 @@ Workflow and commands: see `CLAUDE.md`. A session reads this table + ONE card on
 **Deps:** 19.4, 18.2 · **Read:** spec/nfr-ops.md NFR-BAK-01, NFR-LOG-01, DEP-ENV-01..03, DEP-CD-01, DEP-CRON-01, DEP-PHP-01, DEP-VAR-01; spec/architecture.md ARC-012, ARC-013; DECISIONS DEC-27; spec/decisions.md OPEN-02.
 **Build:** owner approves `spatie/laravel-backup` 9. Full schedule of ARC-012; backups + off-site pull workflow; deploy workflow without a test step (or the zip fallback of OPEN-02); prune jobs (404 logs, webhooks, snapshots, activity log, IP hashing, soft-delete purge).
 **Test:** restore drill of a backup on staging; a deploy to staging switches releases and a rollback works; `schedule:list` matches ARC-012.
+
+**Done notes (2026-11-20):**
+- Package `spatie/laravel-backup` 10.5.0 (9.x cannot install on Laravel 13). `config/backup.php`: archive = DB dump + `storage/app` (conversions `media/*/*-*` and `demo-src` excluded), `relative_path` = parent of the real storage folder, disk `backups` (`storage/backups`), retention 7/4/3, failure mail only (`BACKUP_NOTIFY_EMAIL`). `database.mysql.dump` honours `DB_DUMP_BINARY_PATH`.
+- Schedule regrouped to ARC-012 in `routes/console.php`, clock times Asia/Dhaka: 02:00 sitemaps, 02:15 prune group (+ `queue:prune-failed`, `auth:clear-resets`), 02:45 `backup:clean`, 03:00 `backup:run` (background), 08:00 `backup:monitor`. Hourly coverage check stays daily (DEC-102). Maintenance "Last backup" row in `SystemStatus`.
+- Deploy: `.github/workflows/{deploy,rollback,backup-pull}.yml` + `.github/scripts/{deploy,rollback}-release.sh`; `cdn:purge` command. Host layout `releases/{ts}`, `current`, `shared/{.env,storage,sitemaps,sitemap.xml}`. Environment secrets `DEPLOY_HOST/USER/SSH_KEY/KNOWN_HOSTS`, variables `DEPLOY_PATH/PORT/PHP`, secret `BACKUP_GPG_PASSPHRASE`. See DEC-104.
+- Not built: the OPEN-02 no-SSH web-migrate route (each deploy run uploads `release.zip` for a manual upload). Not verified: the workflows on GitHub and the host. Migrations are never reversed on rollback.
+- Later: 20.2 launch checklist must include the host setup, `CSP_MODE=enforce`, `APP_DEBUG=false`, `LOG_LEVEL=warning`, the cron line and a restore drill. Check: `docs/checks/20.1-ops.php`.
 
 ### 20.2 — Final QA & launch
 

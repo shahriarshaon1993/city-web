@@ -47,6 +47,14 @@ return [
             'report' => false,
         ],
 
+        // NFR-BAK-01: backup archives; outside storage/app so a backup never contains the previous ones, and never served.
+        'backups' => [
+            'driver' => 'local',
+            'root' => storage_path('backups'),
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

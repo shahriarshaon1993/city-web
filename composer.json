@@ -20,6 +20,7 @@
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
         "spatie/laravel-activitylog": "4.12.3",
+        "spatie/laravel-backup": "10.5.0",
         "spatie/laravel-honeypot": "^4",
         "spatie/laravel-medialibrary": "^11.23",
         "spatie/laravel-permission": "7.4.2",

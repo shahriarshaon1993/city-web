@@ -1,0 +1,73 @@
+# DEP-CD-01: re-points `current` at an older release on the host (the five newest are kept). Migrations are
+# not reversed; see .github/scripts/rollback-release.sh. Uses the same Environment secrets and variables as
+# deploy.yml.
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Where to roll back'
+        type: choice
+        options: [staging, production]
+        default: staging
+      release:
+        description: 'Release folder to go back to (for example 20261120131500). Empty = the release before the live one.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    name: Roll back ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ inputs.environment }}
+    env:
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+      DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+      PHP_BIN: ${{ vars.DEPLOY_PHP || 'php' }}
+      TARGET_RELEASE: ${{ inputs.release }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+
+      - name: Check the release name
+        run: |
+          if [ -n "$TARGET_RELEASE" ] && ! printf '%s' "$TARGET_RELEASE" | grep -Eq '^[0-9]{14}$'; then
+            echo "Release names are 14-digit timestamps, for example 20261120131500" >&2
+            exit 1
+          fi
+
+      - name: Prepare SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          {
+            echo "Host target"
+            echo "  HostName $DEPLOY_HOST"
+            echo "  User $DEPLOY_USER"
+            echo "  Port $DEPLOY_PORT"
+            echo "  IdentityFile ~/.ssh/deploy_key"
+            echo "  IdentitiesOnly yes"
+            echo "  StrictHostKeyChecking yes"
+          } > ~/.ssh/config
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+
+      - name: Switch to the older release
+        run: ssh target "DEPLOY_PATH='$DEPLOY_PATH' TARGET_RELEASE='$TARGET_RELEASE' PHP_BIN='$PHP_BIN' bash -s" < .github/scripts/rollback-release.sh

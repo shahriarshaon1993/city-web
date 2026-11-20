@@ -1,0 +1,120 @@
+# NFR-BAK-01: the off-site copy of the nightly backup, for free. The host writes one archive a night at 03:00
+# Asia/Dhaka (database dump + storage/app). At 03:30 this workflow copies the newest one over SFTP, encrypts it
+# with GPG (symmetric, passphrase in the repository secrets) and keeps it as a workflow artifact for 30 days.
+#   Monday-Saturday  database only (the media entries are removed from the copy, a few MB)
+#   Sunday           the whole archive, when it fits the free artifact budget (MAX_FULL_MB), else database only
+# Uses the `production` Environment of deploy.yml (DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS,
+# variables DEPLOY_PATH, DEPLOY_PORT) plus the secret BACKUP_GPG_PASSPHRASE.
+# Restore: `gpg --decrypt backup.zip.gpg > backup.zip`, unzip, import db-dumps/*.sql, copy storage/app back.
+name: Backup pull
+
+on:
+  schedule:
+    # 03:30 Asia/Dhaka = 21:30 UTC of the day before.
+    - cron: '30 21 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'What to keep'
+        type: choice
+        options: [auto, database, full]
+        default: auto
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-pull
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    name: Pull the newest backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+      DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+      MODE: ${{ inputs.mode || 'auto' }}
+      # The free plan has 500 MB of artifact storage for all retained artifacts together.
+      MAX_FULL_MB: '60'
+
+    steps:
+      - name: Prepare SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          {
+            echo "Host target"
+            echo "  HostName $DEPLOY_HOST"
+            echo "  User $DEPLOY_USER"
+            echo "  Port $DEPLOY_PORT"
+            echo "  IdentityFile ~/.ssh/deploy_key"
+            echo "  IdentitiesOnly yes"
+            echo "  StrictHostKeyChecking yes"
+          } > ~/.ssh/config
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+
+      - name: Find and download the newest archive
+        run: |
+          # backup:run stores archives in shared/storage/backups/{app name}/{date}.zip
+          NEWEST="$(ssh target "cd '$DEPLOY_PATH/shared/storage/backups' && ls -1t */*.zip | head -n 1")"
+          if [ -z "$NEWEST" ]; then
+            echo "No backup archive on the host" >&2
+            exit 1
+          fi
+          echo "Newest archive: $NEWEST"
+          mkdir -p work
+          sftp -q target <<EOF
+          get "$DEPLOY_PATH/shared/storage/backups/$NEWEST" work/backup.zip
+          EOF
+          ls -l work/backup.zip
+          # A backup older than 30 hours means the nightly run failed: say so instead of storing a stale copy.
+          AGE_HOURS=$(( ( $(date +%s) - $(ssh target "stat -c %Y '$DEPLOY_PATH/shared/storage/backups/$NEWEST'") ) / 3600 ))
+          echo "Archive age: ${AGE_HOURS} h"
+          if [ "$AGE_HOURS" -gt 30 ]; then
+            echo "::error::The newest backup is ${AGE_HOURS} hours old; last night's backup did not run."
+            exit 1
+          fi
+
+      - name: Decide what to keep
+        run: |
+          SIZE_MB=$(( $(stat -c %s work/backup.zip) / 1048576 ))
+          if [ "$MODE" = "auto" ]; then
+            # Dhaka Sunday is the weekly full copy.
+            if [ "$(TZ=Asia/Dhaka date +%u)" = "7" ]; then MODE=full; else MODE=database; fi
+          fi
+          if [ "$MODE" = "full" ] && [ "$SIZE_MB" -gt "$MAX_FULL_MB" ]; then
+            echo "::warning::The full archive is ${SIZE_MB} MB (limit ${MAX_FULL_MB} MB for a free artifact); keeping the database only. Pull the media by hand or move the copy to cloud storage."
+            MODE=database
+          fi
+          if [ "$MODE" = "database" ]; then
+            # Entries are stored as storage/app/… (config/backup.php relative_path); the dump is db-dumps/*.sql.
+            zip -q -d work/backup.zip 'storage/*' || true
+          fi
+          echo "Keeping: $MODE"
+          echo "KEPT=$MODE" >> "$GITHUB_ENV"
+          ls -l work/backup.zip
+
+      - name: Encrypt
+        run: |
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 \
+            --output "work/backup-$(date -u +%Y%m%d)-${KEPT}.zip.gpg" work/backup.zip 3<<< "$BACKUP_GPG_PASSPHRASE"
+          rm work/backup.zip
+          ls -l work
+        env:
+          BACKUP_GPG_PASSPHRASE: ${{ secrets.BACKUP_GPG_PASSPHRASE }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_id }}
+          path: work/*.gpg
+          retention-days: 30
+          if-no-files-found: error
