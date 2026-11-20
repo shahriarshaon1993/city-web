@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+{{-- NFR-SEC-13: inline scripts and styles run only with the response's CSP nonce (SecurityHeaders). --}}
+@php($nonce = \Illuminate\Support\Facades\Vite::cspNonce())
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-appearance="{{ $appearance ?? 'system' }}" @class(['admin-ui', 'dark' => ($appearance ?? 'system') == 'dark'])>
     <head>
         <meta charset="utf-8">
@@ -6,7 +8,7 @@
         <meta name="robots" content="noindex, nofollow">
 
         {{-- Theme before first paint: the user's saved choice arrives as $appearance (server class for "dark"), "system" is resolved here --}}
-        <script>
+        <script @if ($nonce) nonce="{{ $nonce }}" @endif>
             (function() {
                 const appearance = '{{ $appearance ?? "system" }}';
 
@@ -21,7 +23,7 @@
         </script>
 
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
-        <style>
+        <style @if ($nonce) nonce="{{ $nonce }}" @endif>
             html {
                 background-color: #ffffff;
             }

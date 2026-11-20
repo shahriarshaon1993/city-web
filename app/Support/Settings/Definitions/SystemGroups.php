@@ -26,6 +26,7 @@ final class SystemGroups
             self::analytics(),
             self::scripts(),
             self::webhook(),
+            self::cloudflare(),
         ];
     }
 
@@ -190,6 +191,21 @@ final class SystemGroups
             ],
         ], [
             'Lead webhook' => 'Sent when a lead is created or changes (status, owner, follow-up, note, repeat enquiry). A failed delivery is retried after 1, 5 and 15 minutes. Recent deliveries are listed below the form and kept for 30 days.',
+        ]);
+    }
+
+    private static function cloudflare(): SettingsGroup
+    {
+        return new SettingsGroup('cloudflare', 'Cloudflare', 'Lets the site clear the copy of a page that Cloudflare keeps when you publish, so visitors never wait for the old version to expire. Optional.', 'Integrations', SettingsGroup::INTEGRATIONS, [
+            'API access' => [
+                Field::text('zone_id', 'Zone ID')->max(32)->mono()
+                    ->pattern('/^[A-Fa-f0-9]{32}$/', 'The zone ID is 32 letters and numbers (a–f, 0–9).')
+                    ->help('Cloudflare dashboard → your domain → Overview, in the right-hand column.'),
+                Field::secret('api_token', 'API token')->max(200)
+                    ->help('Create a token with only the permission Zone → Cache Purge → Purge for this one zone. Never shown again after saving.'),
+            ],
+        ], [
+            'API access' => 'Both fields are needed. Without them nothing is purged and pages simply expire after 5 minutes. "Purge Cloudflare" on the Maintenance screen uses the same connection.',
         ]);
     }
 

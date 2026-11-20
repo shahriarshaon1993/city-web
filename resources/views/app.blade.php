@@ -5,6 +5,8 @@
 {{-- Settings → Scripts (12.1): custom tags load only for visitors who accepted marketing cookies, or when the banner is off (SEO-PERF-013). --}}
 @php($customScripts = ! ($page['props']['ui']['cookies']['enabled'] ?? true) || ($page['props']['ui']['consent']['marketing'] ?? false))
 @php($favicon = \App\Support\Settings\SharedSettings::favicon())
+{{-- NFR-SEC-13: inline scripts and styles run only with the response's CSP nonce (SecurityHeaders). --}}
+@php($nonce = \Illuminate\Support\Facades\Vite::cspNonce())
 {{-- MOT-R03: `data-reduce-motion` = Settings → Motion off, or the visitor's footer choice (script below, before first paint). --}}
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @if ($motionOff) data-reduce-motion @endif>
     <head>
@@ -12,7 +14,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         @unless ($motionOff)
-            <script>try{if(localStorage.getItem('gc.reduce-motion')==='1')document.documentElement.setAttribute('data-reduce-motion','')}catch(e){}</script>
+            <script @if ($nonce) nonce="{{ $nonce }}" @endif>try{if(localStorage.getItem('gc.reduce-motion')==='1')document.documentElement.setAttribute('data-reduce-motion','')}catch(e){}</script>
         @endunless
 
         {{-- HERO-030/031: the LCP image, first load only (not managed by <Head>). --}}
@@ -34,7 +36,7 @@
 
         {{-- CMP-FOOT-01: footer menu disclosures stay open without JavaScript. --}}
         {{-- HERO-042/043: below 768 px the hero search form replaces its sheet trigger. --}}
-        <noscript><style>.footer-collapsible { display: flex !important; } @media (max-width: 767px) { .project-search-form { display: block !important; } .project-search-trigger { display: none !important; } }</style></noscript>
+        <noscript><style @if ($nonce) nonce="{{ $nonce }}" @endif>.footer-collapsible { display: flex !important; } @media (max-width: 767px) { .project-search-form { display: block !important; } .project-search-trigger { display: none !important; } }</style></noscript>
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
 

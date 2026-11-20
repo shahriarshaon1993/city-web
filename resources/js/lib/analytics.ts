@@ -6,6 +6,7 @@
 // handlers and onMounted (SEO-REN-08).
 
 import type { ConsentChoice } from '@/lib/consent';
+import { cspNonce } from '@/lib/csp';
 
 declare global {
     interface Window {
@@ -84,6 +85,7 @@ function loadScript(src: string): void {
 
     script.async = true;
     script.src = src;
+    script.nonce = cspNonce() ?? '';
     document.head.append(script);
 }
 

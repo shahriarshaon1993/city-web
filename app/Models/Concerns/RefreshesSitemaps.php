@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Actions\Cdn\RequestCdnPurge;
 use App\Actions\Seo\RequestSitemapRefresh;
 use App\Actions\Seo\RequestSnapshotRender;
 use App\Enums\JobStatus;
@@ -19,7 +20,8 @@ use App\Support\Seo\SnapshotUrls;
  * leaves public view. Entering (published, restored, an open job) asks for the debounced rebuild;
  * leaving (unpublished, archived, deleted, closed) rebuilds the affected files at once. Changes to an
  * already public item arrive through `EntityPublished` (a published revision). The same moments ask the
- * snapshot renderer for the addresses the change touches (SEO-REN-04 (a)), debounced like the sitemaps.
+ * snapshot renderer for the addresses the change touches (SEO-REN-04 (a)), debounced like the sitemaps,
+ * and Cloudflare to drop its copy of them (CMS-CACHE-004).
  */
 trait RefreshesSitemaps
 {
@@ -32,9 +34,11 @@ trait RefreshesSitemaps
             if ($wasLive && ! $isLive) {
                 app(RequestSitemapRefresh::class)->handle($model->sitemapSections());
                 app(RequestSnapshotRender::class)->handle(SnapshotUrls::affectedBy($model));
+                app(RequestCdnPurge::class)->handle(SnapshotUrls::affectedBy($model));
             } elseif ($isLive && ($model->wasRecentlyCreated || ! $wasLive)) {
                 app(RequestSitemapRefresh::class)->handle();
                 app(RequestSnapshotRender::class)->handle(SnapshotUrls::affectedBy($model));
+                app(RequestCdnPurge::class)->handle(SnapshotUrls::affectedBy($model));
             }
         });
 
@@ -42,6 +46,7 @@ trait RefreshesSitemaps
             if ($model->isLiveForSitemap()) {
                 app(RequestSitemapRefresh::class)->handle($model->sitemapSections());
                 app(RequestSnapshotRender::class)->handle(SnapshotUrls::affectedBy($model));
+                app(RequestCdnPurge::class)->handle(SnapshotUrls::affectedBy($model));
             }
         });
 
@@ -49,6 +54,7 @@ trait RefreshesSitemaps
             if ($model->isLiveForSitemap()) {
                 app(RequestSitemapRefresh::class)->handle();
                 app(RequestSnapshotRender::class)->handle(SnapshotUrls::affectedBy($model));
+                app(RequestCdnPurge::class)->handle(SnapshotUrls::affectedBy($model));
             }
         });
     }

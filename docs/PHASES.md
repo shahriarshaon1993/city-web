@@ -58,7 +58,7 @@ Workflow and commands: see `CLAUDE.md`. A session reads this table + ONE card on
 | 19.1 | Structured data (JSON-LD) & OG images                                      | 17.2           | ✅     |
 | 19.2 | Sitemaps & publish hooks                                                   | 19.1           | ✅     |
 | 19.3 | Snapshot pipeline (pre-rendered HTML on shared hosting)                    | 19.2           | ✅     |
-| 19.4 | Security headers, CSP, HTTP caching & CDN                                  | 19.3           | ⬜     |
+| 19.4 | Security headers, CSP, HTTP caching & CDN                                  | 19.3           | ✅     |
 | 20.1 | Backups, scheduler, deploy pipeline                                        | 19.4, 18.2     | ⬜     |
 | 20.2 | Final QA & launch                                                          | 20.1           | ⬜     |
 
@@ -881,6 +881,14 @@ Workflow and commands: see `CLAUDE.md`. A session reads this table + ONE card on
 **Deps:** 19.3 · **Read:** spec/nfr-ops.md NFR-SEC-01..13; spec/cms.md CMS-CACHE-004, CMS-CACHE-005; spec/performance-a11y.md SEO-PERF-010, SEO-PERF-011; spec/seo.md SEO-TEC-006.
 **Build:** `SecurityHeaders` middleware with nonce CSP (report-only first, `/internal/csp-report`), the other headers, public HTML cache headers only for anonymous requests, admin/forms `no-store`, optional Cloudflare purge on publish, HTTPS + HSTS trial value.
 **Test:** securityheaders.com-style check on staging; no CSP violations on any page type in report-only mode; a logged-in admin never receives a cacheable HTML response.
+
+**Done notes (2026-11-20):**
+- `Http\Middleware\SecurityHeaders` (global, first): http→https and www↔apex 301, fixed headers, HSTS on HTTPS, nonce CSP built by `Support\Security\ContentSecurityPolicy` (`Vite::useCspNonce`; mode `CSP_MODE` = report-only | enforce | off, off while `public/hot` exists). `HttpCacheHeaders` (global): see DEC-103. Config: `config/security.php`, env in `.env.example`; trusted proxies set in `AppServiceProvider` (`TRUSTED_PROXIES`).
+- Nonce on `app`/`admin.blade.php` inline tags, `ScriptSnippet::render`, `createInertiaApp({ nonce })`, GTM and Turnstile loaders (`lib/csp.ts`). `lib/csrf.ts` fetches `/internal/csrf` on the first focus inside a non-GET form.
+- `/internal/csp-report` (`Site\CspReportController` → `Monitoring\LogCspViolation`, grouped in Admin → Errors as source `csp`); `internal.csrf`; both outside the cookie-free cache path.
+- Cloudflare: Settings → Cloudflare (`zone_id`, secret `api_token`), `Actions\Cdn\{PurgeCloudflare,RequestCdnPurge}` + job `PurgeCloudflareCache`, hooked in `RefreshesSitemaps`, `RequestSnapshotsOnPublish` and `StoreSnapshot`; Maintenance task `CacheTask::Cloudflare` (listed disabled until connected).
+- Later phases: 20.1 deploy must set `TRUSTED_PROXIES`, `SECURITY_FORCE_HTTPS`/HSTS values, and switch `CSP_MODE=enforce` after the 7-day trial; Cloudflare Cache Rule must bypass on the session cookie, `gc_consent` and header `X-Inertia`. Not verified: a browser sweep of CSP violations, securityheaders.com and Cloudflare itself (staging test).
+- Check: `docs/checks/19.4-security-headers.php`.
 
 ## Phase 20 — Launch
 

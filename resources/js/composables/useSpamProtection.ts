@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import { cspNonce } from '@/lib/csp';
 import type { SitePageProps } from '@/types/site';
 
 // FR-LEAD-003: the browser half of spam protection. The honeypot field and the
@@ -42,6 +43,7 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
         script.src =
             'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
         script.async = true;
+        script.nonce = cspNonce() ?? '';
         script.onload = () => resolve(window.turnstile ?? null);
         script.onerror = () => resolve(null);
         document.head.append(script);

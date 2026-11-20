@@ -8,6 +8,7 @@ use DOMDocument;
 use DOMElement;
 use DOMNode;
 use DOMText;
+use Illuminate\Support\Facades\Vite;
 
 /**
  * Settings → Scripts (spec/cms.md §8.2, Super Admin only): the custom head / end-of-body code is
@@ -66,7 +67,11 @@ final class ScriptSnippet
             return '';
         }
 
-        return self::$rendered[md5($html)] ??= self::inspect($html)['html'];
+        $markup = self::$rendered[md5($html)] ??= self::inspect($html)['html'];
+        $nonce = Vite::cspNonce();
+
+        // NFR-SEC-13: the policy lets a script run only with the response's nonce (or from a listed host).
+        return $nonce === null ? $markup : str_replace('<script', '<script nonce="'.$nonce.'"', $markup);
     }
 
     /**

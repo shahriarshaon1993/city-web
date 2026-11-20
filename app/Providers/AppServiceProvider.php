@@ -47,6 +47,7 @@ use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -179,6 +180,17 @@ class AppServiceProvider extends ServiceProvider
     {
         // SEO-REN-05: the snapshot upload, 120/min (per IP, so bad signatures cannot lock the renderer out).
         RateLimiter::for('snapshots', fn (Request $request): Limit => Limit::perMinute((int) config('snapshots.uploads_per_minute'))->by($request->ip()));
+
+        // 19.4: Cloudflare and shared-host load balancers forward the scheme in X-Forwarded-Proto; without it HTTPS
+        // looks like HTTP (redirect loops, http:// links). `TRUSTED_PROXIES` = "*" or a comma-separated list.
+        $proxies = (string) config('security.trusted_proxies');
+
+        if ($proxies !== '') {
+            TrustProxies::at($proxies === '*' ? '*' : array_map(trim(...), explode(',', $proxies)));
+        }
+
+        // NFR-SEC-10 / NFR-SEC-13: CSP violation reports, `/internal/*` limit of 120/min/IP.
+        RateLimiter::for('csp-reports', fn (Request $request): Limit => Limit::perMinute(120)->by($request->ip()));
 
         // SEO-ANA-006: browser error reports, 10/min/IP.
         RateLimiter::for('client-errors', fn (Request $request): Limit => Limit::perMinute(10)->by($request->ip()));

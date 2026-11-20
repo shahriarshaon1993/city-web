@@ -2,6 +2,7 @@
 
 namespace App\Listeners;
 
+use App\Actions\Cdn\RequestCdnPurge;
 use App\Actions\Seo\RequestSnapshotRender;
 use App\Events\EntityPublished;
 use App\Support\Seo\SnapshotUrls;
@@ -12,10 +13,17 @@ use App\Support\Seo\SnapshotUrls;
  */
 final class RequestSnapshotsOnPublish
 {
-    public function __construct(private readonly RequestSnapshotRender $request) {}
+    public function __construct(
+        private readonly RequestSnapshotRender $request,
+        private readonly RequestCdnPurge $purge,
+    ) {}
 
     public function handle(EntityPublished $event): void
     {
-        $this->request->handle(SnapshotUrls::affectedBy($event->entity));
+        $paths = SnapshotUrls::affectedBy($event->entity);
+
+        $this->request->handle($paths);
+        // CMS-CACHE-004: Cloudflare drops its copy of the same pages at once.
+        $this->purge->handle($paths);
     }
 }

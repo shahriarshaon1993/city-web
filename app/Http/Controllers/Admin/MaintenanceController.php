@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Cdn\PurgeCloudflare;
 use App\Actions\Maintenance\DisableMaintenanceMode;
 use App\Actions\Maintenance\EnableMaintenanceMode;
 use App\Actions\Maintenance\RunCacheTask;
@@ -27,11 +28,20 @@ use Inertia\Response;
 class MaintenanceController extends Controller
 {
     /**
-     * CMS-CACHE-005 jobs whose engines are built in a later phase; shown disabled, with the reason (HELP-08).
+     * "Purge Cloudflare" needs the connection of Settings → Cloudflare; without it the job is listed disabled (HELP-08).
+     *
+     * @return list<array{key: string, label: string, description: string, reason: string}>
      */
-    private const array LATER = [
-        ['key' => 'cloudflare', 'label' => 'Purge Cloudflare', 'description' => 'Clears the pages Cloudflare keeps for the site.', 'reason' => 'The CDN connection arrives in phase 19.4.'],
-    ];
+    private function unavailable(): array
+    {
+        if (PurgeCloudflare::configured()) {
+            return [];
+        }
+
+        return [
+            ['key' => 'cloudflare', 'label' => CacheTask::Cloudflare->label(), 'description' => CacheTask::Cloudflare->description(), 'reason' => 'Add the zone ID and API token under Settings → Cloudflare first.'],
+        ];
+    }
 
     public function index(Request $request, SystemStatus $status, SnapshotStatus $snapshots): Response
     {
@@ -39,12 +49,16 @@ class MaintenanceController extends Controller
 
         return Inertia::render('admin/Maintenance', [
             'canManage' => $canManage,
-            'tasks' => array_map(fn (CacheTask $task): array => [
-                'value' => $task->value,
-                'label' => $task->label(),
-                'description' => $task->description(),
-            ], CacheTask::cases()),
-            'later' => self::LATER,
+            'tasks' => collect(CacheTask::cases())
+                ->reject(fn (CacheTask $task): bool => $task === CacheTask::Cloudflare && ! PurgeCloudflare::configured())
+                ->map(fn (CacheTask $task): array => [
+                    'value' => $task->value,
+                    'label' => $task->label(),
+                    'description' => $task->description(),
+                ])
+                ->values()
+                ->all(),
+            'later' => $this->unavailable(),
             // SEO-REN-06 / SEO-REN-09: the misses of the last 24 hours with "Render now", and the coverage alert.
             'snapshots' => $snapshots->handle(),
             'canManageSeo' => $request->user()->can('seo.manage'),

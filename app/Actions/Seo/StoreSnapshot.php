@@ -2,6 +2,7 @@
 
 namespace App\Actions\Seo;
 
+use App\Actions\Cdn\RequestCdnPurge;
 use App\Models\SnapshotMiss;
 use App\Models\SsrSnapshot;
 use App\Support\Ssr\PropsHasher;
@@ -18,6 +19,8 @@ use JsonException;
  */
 final class StoreSnapshot
 {
+    public function __construct(private readonly RequestCdnPurge $purge) {}
+
     public function handle(string $url, string $pageJson, string $body): SsrSnapshot
     {
         $normalised = SnapshotUrl::normalise($url) ?? throw ValidationException::withMessages(['url' => 'The address must be a path such as /projects/lakeview.']);
@@ -51,6 +54,11 @@ final class StoreSnapshot
         );
 
         SnapshotMiss::query()->where('url_hash', $snapshot->url_hash)->delete();
+
+        // CMS-CACHE-004: a page the CDN cached as the client-rendered shell (or with older content) is replaced by the full copy.
+        if ($snapshot->wasRecentlyCreated || $snapshot->wasChanged('props_hash')) {
+            $this->purge->handle([$normalised]);
+        }
 
         return $snapshot;
     }

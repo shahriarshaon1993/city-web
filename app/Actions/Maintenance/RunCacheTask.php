@@ -3,6 +3,7 @@
 namespace App\Actions\Maintenance;
 
 use App\Actions\Activity\LogActivity;
+use App\Actions\Cdn\PurgeCloudflare;
 use App\Actions\Seo\GenerateSitemaps;
 use App\Actions\Seo\TriggerSnapshotRender;
 use App\Enums\CacheTask;
@@ -20,6 +21,7 @@ final class RunCacheTask
         private readonly LogActivity $logActivity,
         private readonly GenerateSitemaps $generateSitemaps,
         private readonly TriggerSnapshotRender $triggerSnapshotRender,
+        private readonly PurgeCloudflare $purgeCloudflare,
     ) {}
 
     /**
@@ -33,6 +35,7 @@ final class RunCacheTask
                 CacheTask::Rebuild => $this->rebuild(),
                 CacheTask::Sitemaps => $this->sitemaps(),
                 CacheTask::Snapshots => $this->triggerSnapshotRender->handle(),
+                CacheTask::Cloudflare => $this->purgeCloudflare->handle(),
             };
         } catch (Throwable $exception) {
             report($exception);

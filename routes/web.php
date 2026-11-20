@@ -6,6 +6,8 @@ use App\Http\Controllers\Site\BuilderFrameController;
 use App\Http\Controllers\Site\CareerController;
 use App\Http\Controllers\Site\ClientErrorController;
 use App\Http\Controllers\Site\ContactController;
+use App\Http\Controllers\Site\CspReportController;
+use App\Http\Controllers\Site\CsrfCookieController;
 use App\Http\Controllers\Site\FaqController;
 use App\Http\Controllers\Site\FormController;
 use App\Http\Controllers\Site\HomeController;
@@ -160,6 +162,27 @@ Route::get('projects/{slug}/documents/{document}/download', [ProjectDocumentCont
 Route::post('internal/client-errors', ClientErrorController::class)
     ->middleware('throttle:client-errors')
     ->name('client-errors.store');
+
+// CMS-CACHE-004 (19.4): public pages are cached without cookies, so a form asks for its CSRF cookie here first.
+Route::get('internal/csrf', CsrfCookieController::class)
+    ->middleware('throttle:30,1')
+    ->name('internal.csrf');
+
+// NFR-SEC-13 (19.4): Content-Security-Policy violation reports. 120/min/IP, no session or cookies.
+Route::post('internal/csp-report', CspReportController::class)
+    ->middleware('throttle:csp-reports')
+    ->withoutMiddleware([
+        EncryptCookies::class,
+        AddQueuedCookiesToResponse::class,
+        StartSession::class,
+        ShareErrorsFromSession::class,
+        PreventRequestForgery::class,
+        HandleAppearance::class,
+        HandleInertiaRequests::class,
+        EnsureUserIsActive::class,
+        AddLinkHeadersForPreloadedAssets::class,
+    ])
+    ->name('internal.csp-report');
 
 // SEO-REN-05 (19.3): the GitHub renderer uploads one rendered page. HMAC-signed, 120/min/IP, no session or cookies.
 Route::post('internal/snapshots', [SnapshotController::class, 'store'])

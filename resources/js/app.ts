@@ -1,6 +1,8 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import type { DefineComponent } from 'vue';
 import { installClientErrorReporting } from '@/lib/client-errors';
+import { cspNonce } from '@/lib/csp';
+import { installCsrfCookie } from '@/lib/csrf';
 import SiteLayout from '@/layouts/SiteLayout.vue';
 import { installMotionDirectives } from '@/motion/directives';
 
@@ -13,9 +15,12 @@ const pages = import.meta.glob<{ default: DefineComponent }>(
 // SEO-ANA-006: uncaught browser errors reach the admin Errors view (never during SSR).
 if (typeof window !== 'undefined') {
     installClientErrorReporting();
+    installCsrfCookie();
 }
 
 void createInertiaApp({
+    // NFR-SEC-13: the progress bar's style element carries the page's CSP nonce.
+    nonce: cspNonce(),
     // `seo.title` is final: the template is applied server-side (SEO-ONP-001).
     title: (title) => title,
     resolve: async (name) => {

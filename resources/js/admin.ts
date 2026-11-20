@@ -3,6 +3,7 @@ import type { DefineComponent } from 'vue';
 import { initializeTheme } from '@/composables/useAppearance';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
+import { cspNonce } from '@/lib/csp';
 import { initializeAdminToasts } from '@/lib/notify';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -15,6 +16,7 @@ const pages = import.meta.glob<{ default: DefineComponent }>([
 ]);
 
 void createInertiaApp({
+    nonce: cspNonce(),
     title: (title) => (title ? `${title} - ${appName}` : appName),
     resolve: async (name) => {
         const page = pages[`./pages/${name}.vue`];

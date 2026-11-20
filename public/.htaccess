@@ -6,7 +6,10 @@
     RewriteEngine On
 
     # CMS-MED-011: library files carry a content hash in their name, so they never change.
-    RewriteRule ^storage/media/ - [E=MEDIA_IMMUTABLE:1]
+    RewriteRule ^storage/media/ - [E=HASHED_ASSET:1]
+
+    # SEO-PERF-010: Vite output (`/build/assets/*`) is content-hashed too, fonts included.
+    RewriteRule ^build/assets/ - [E=HASHED_ASSET:1]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
@@ -28,5 +31,5 @@
 </IfModule>
 
 <IfModule mod_headers.c>
-    Header set Cache-Control "public, max-age=31536000, immutable" env=MEDIA_IMMUTABLE
+    Header set Cache-Control "public, max-age=31536000, immutable" env=HASHED_ASSET
 </IfModule>
