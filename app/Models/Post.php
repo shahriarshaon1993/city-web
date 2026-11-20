@@ -8,6 +8,7 @@ use App\Models\Concerns\HasSeo;
 use App\Models\Concerns\HasSlugHistory;
 use App\Models\Concerns\IsSiteSearchable;
 use App\Models\Concerns\Publishable;
+use App\Models\Concerns\RefreshesSitemaps;
 use App\Models\Contracts\PublishableEntity;
 use App\Support\Media\UsesMedia;
 use App\Support\News\PostBody;
@@ -49,7 +50,7 @@ use Laravel\Scout\Attributes\SearchUsingFullText;
 #[Fillable(['title', 'slug', 'excerpt', 'body', 'cover_asset_id', 'category_id', 'author_user_id', 'is_featured', 'read_minutes', 'publish_status', 'published_at'])]
 class Post extends Model implements PublishableEntity, Trashable, UsesMedia
 {
-    use BinBehaviour, HasRevisions, HasSeo, HasSlugHistory, IsSiteSearchable, Publishable, SoftDeletes;
+    use BinBehaviour, HasRevisions, HasSeo, HasSlugHistory, IsSiteSearchable, Publishable, RefreshesSitemaps, SoftDeletes;
 
     /** FR-NEWS-001 limits. */
     public const int TITLE_MAX = 110;

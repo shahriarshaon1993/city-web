@@ -56,7 +56,7 @@ Workflow and commands: see `CLAUDE.md`. A session reads this table + ONE card on
 | 18.1 | Dashboard home                                                             | 17.1, 15.3     | ✅     |
 | 18.2 | Command palette, errors view, maintenance screen                           | 18.1           | ✅     |
 | 19.1 | Structured data (JSON-LD) & OG images                                      | 17.2           | ✅     |
-| 19.2 | Sitemaps & publish hooks                                                   | 19.1           | ⬜     |
+| 19.2 | Sitemaps & publish hooks                                                   | 19.1           | ✅     |
 | 19.3 | Snapshot pipeline (pre-rendered HTML on shared hosting)                    | 19.2           | ⬜     |
 | 19.4 | Security headers, CSP, HTTP caching & CDN                                  | 19.3           | ⬜     |
 | 20.1 | Backups, scheduler, deploy pipeline                                        | 19.4, 18.2     | ⬜     |
@@ -852,6 +852,14 @@ Workflow and commands: see `CLAUDE.md`. A session reads this table + ONE card on
 **Deps:** 19.1 · **Read:** spec/seo.md SEO-TEC-011, SEO-TEC-012; spec/cms.md §8.6 (on-transition steps); spec/locations.md FR-LOC-003; spec/architecture.md ARC-012.
 **Build:** owner approves `spatie/laravel-sitemap` 7. Sitemap index + 6 sitemaps as static files with images, only indexable canonical URLs; regenerated on publish (debounced 2 min) and nightly 02:00; SEO screen "Sitemaps" tab (last generated, URL counts, regenerate — ADM-SCR-14).
 **Test:** publish a project → it appears in `projects.xml` after the debounce; a noindex area is absent; archived content leaves immediately.
+
+**Done notes (2026-11-20):**
+- Package `spatie/laravel-sitemap` 8.2.0 (card said 7; owner approved). Only `Sitemap`, `SitemapIndex` and `Url` + images are used, no crawler.
+- `Actions\Seo\GenerateSitemaps` writes `public/sitemap.xml` + `public/sitemaps/{pages,projects,locations,facets,news,careers}.xml` atomically under a cache lock; `Queries\Site\SitemapEntries` decides what is listed (published, SEO panel index + self-canonical, FR-LOC-003/004, open jobs, facets with ≥ 1 project, tags ≥ `TAG_INDEX_MIN`); `Enums\SitemapSection`. Files are git-ignored; `Site\SitemapController` builds a missing file once.
+- Hooks: `Listeners\RefreshSitemapsOnPublish` (on `EntityPublished`) → `Actions\Seo\RequestSitemapRefresh` (debounced 2 min via cache flag + delayed `Jobs\RefreshSitemaps`); trait `Models\Concerns\RefreshesSitemaps` on Project, Post, Page, Location, JobPost rebuilds the affected files at once when an item leaves (unpublish, archive, delete, job closed) and debounces on enter/restore. Nightly `sitemaps:generate` at 02:00.
+- Admin: `Admin\SitemapController`, `Queries\Admin\SitemapStatus` (reads the files), `pages/admin/Sitemaps.vue`, SEO tab + sidebar "Sitemaps"; Maintenance gets `CacheTask::Sitemaps` (removed from `LATER`). See DEC-101.
+- Later phases: 19.3 adds the "Snapshots" tab beside Sitemaps (rename the nav item then); 19.4 Cloudflare purge may hook `RequestSitemapRefresh`; 20.1 deploy must keep `public/sitemaps` writable and shared between releases.
+- Check: `docs/checks/19.2-sitemaps.php`. `wayfinder:generate` must use `--with-form` (vite plugin `formVariants`).
 
 ### 19.3 — Snapshot pipeline (pre-rendered HTML on shared hosting)
 

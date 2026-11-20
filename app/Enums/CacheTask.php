@@ -2,17 +2,19 @@
 
 namespace App\Enums;
 
-/** CMS-CACHE-005: the cache jobs of the Maintenance screen that exist today (sitemaps, snapshots and Cloudflare arrive in 19.x). */
+/** CMS-CACHE-005: the cache jobs of the Maintenance screen that exist today (snapshots and Cloudflare arrive in 19.3 / 19.4). */
 enum CacheTask: string implements Labelled
 {
     case Application = 'application';
     case Rebuild = 'rebuild';
+    case Sitemaps = 'sitemaps';
 
     public function label(): string
     {
         return match ($this) {
             self::Application => 'Clear application cache',
             self::Rebuild => 'Rebuild config, route, view and event caches',
+            self::Sitemaps => 'Regenerate sitemaps',
         };
     }
 
@@ -21,6 +23,7 @@ enum CacheTask: string implements Labelled
         return match ($this) {
             self::Application => 'Forgets stored page data, settings and menus. The next visit rebuilds them, so the first page loads a little slower.',
             self::Rebuild => 'Clears and rebuilds the files Laravel keeps for speed. Run it after a deploy or when a settings change in the file does not show.',
+            self::Sitemaps => 'Rebuilds every sitemap file now instead of waiting for the nightly run or the two-minute delay after a publish.',
         };
     }
 }

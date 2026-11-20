@@ -9,6 +9,7 @@ use App\Models\Concerns\HasRevisions;
 use App\Models\Concerns\HasSeo;
 use App\Models\Concerns\HasSlugHistory;
 use App\Models\Concerns\Publishable;
+use App\Models\Concerns\RefreshesSitemaps;
 use App\Models\Contracts\PublishableEntity;
 use App\Support\Media\UsesMedia;
 use App\Support\RecycleBin\BinBehaviour;
@@ -54,7 +55,7 @@ use Illuminate\Support\Carbon;
 ])]
 class Location extends Model implements PublishableEntity, Trashable, UsesMedia
 {
-    use BinBehaviour, HasRevisions, HasSeo, HasSlugHistory, Publishable, SoftDeletes;
+    use BinBehaviour, HasRevisions, HasSeo, HasSlugHistory, Publishable, RefreshesSitemaps, SoftDeletes;
 
     /** FR-LOC-002 limits. */
     public const int FACTS_MAX = 8;

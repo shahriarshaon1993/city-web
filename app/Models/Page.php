@@ -8,6 +8,7 @@ use App\Models\Concerns\HasSeo;
 use App\Models\Concerns\HasSlugHistory;
 use App\Models\Concerns\IsSiteSearchable;
 use App\Models\Concerns\Publishable;
+use App\Models\Concerns\RefreshesSitemaps;
 use App\Models\Contracts\PublishableEntity;
 use App\Support\Blocks\MediaPaths;
 use App\Support\Media\UsesMedia;
@@ -42,7 +43,7 @@ use Laravel\Scout\Attributes\SearchUsingFullText;
 #[Fillable(['title', 'slug', 'template', 'is_system', 'publish_status', 'published_at', 'last_reviewed_at'])]
 class Page extends Model implements PublishableEntity, Trashable, UsesMedia
 {
-    use BinBehaviour, HasRevisions, HasSeo, HasSlugHistory, IsSiteSearchable, Publishable, SoftDeletes;
+    use BinBehaviour, HasRevisions, HasSeo, HasSlugHistory, IsSiteSearchable, Publishable, RefreshesSitemaps, SoftDeletes;
 
     public const string BUILDER = 'builder';
 

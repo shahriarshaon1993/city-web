@@ -3,6 +3,7 @@
 namespace App\Actions\Maintenance;
 
 use App\Actions\Activity\LogActivity;
+use App\Actions\Seo\GenerateSitemaps;
 use App\Enums\CacheTask;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
@@ -14,7 +15,7 @@ use Throwable;
  */
 final class RunCacheTask
 {
-    public function __construct(private readonly LogActivity $logActivity) {}
+    public function __construct(private readonly LogActivity $logActivity, private readonly GenerateSitemaps $generateSitemaps) {}
 
     /**
      * @return array{ok: bool, message: string}
@@ -25,6 +26,7 @@ final class RunCacheTask
             $result = match ($task) {
                 CacheTask::Application => $this->clearApplication(),
                 CacheTask::Rebuild => $this->rebuild(),
+                CacheTask::Sitemaps => $this->sitemaps(),
             };
         } catch (Throwable $exception) {
             report($exception);
@@ -45,6 +47,16 @@ final class RunCacheTask
         Artisan::call('cache:clear');
 
         return ['ok' => true, 'message' => 'Application cache cleared.'];
+    }
+
+    /**
+     * @return array{ok: bool, message: string}
+     */
+    private function sitemaps(): array
+    {
+        $urls = array_sum($this->generateSitemaps->handle());
+
+        return ['ok' => true, 'message' => 'Sitemaps rebuilt: '.number_format($urls).' addresses.'];
     }
 
     /**

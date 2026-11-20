@@ -5,10 +5,11 @@ import { cn } from '@/lib/utils';
 import { index as notFoundIndex } from '@/routes/admin/not-found';
 import { index as redirectsIndex } from '@/routes/admin/redirects';
 import { index as robotsIndex } from '@/routes/admin/robots';
+import { index as sitemapsIndex } from '@/routes/admin/sitemaps';
 
-// ADM-SCR-14: Redirects, 404 monitor and Robots.txt are tabs of one SEO screen (Sitemaps and
-// Snapshots join them in 19.x). A tab shows only for those who may open it.
-defineProps<{ current: 'redirects' | 'not-found' | 'robots' }>();
+// ADM-SCR-14: Redirects, 404 monitor, Robots.txt and Sitemaps are tabs of one SEO screen (Snapshots
+// join them in 19.3). A tab shows only for those who may open it.
+defineProps<{ current: 'redirects' | 'not-found' | 'robots' | 'sitemaps' }>();
 
 const { canAny } = useCan();
 
@@ -62,6 +63,21 @@ const tab =
             "
         >
             Robots.txt
+        </Link>
+        <Link
+            v-if="canAny('seo.view', 'seo.manage')"
+            :href="sitemapsIndex.url()"
+            :aria-current="current === 'sitemaps' ? 'page' : undefined"
+            :class="
+                cn(
+                    tab,
+                    current === 'sitemaps'
+                        ? 'border-primary text-foreground'
+                        : 'border-transparent text-muted-foreground hover:text-foreground',
+                )
+            "
+        >
+            Sitemaps
         </Link>
     </nav>
 </template>

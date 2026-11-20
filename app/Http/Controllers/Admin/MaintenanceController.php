@@ -29,7 +29,6 @@ class MaintenanceController extends Controller
      * CMS-CACHE-005 jobs whose engines are built in a later phase; shown disabled, with the reason (HELP-08).
      */
     private const array LATER = [
-        ['key' => 'sitemaps', 'label' => 'Regenerate sitemaps', 'description' => 'Rebuilds every sitemap file now instead of waiting for the nightly run.', 'reason' => 'Sitemaps arrive in phase 19.2.'],
         ['key' => 'snapshots', 'label' => 'Rebuild all page snapshots', 'description' => 'Asks the renderer to pre-render every public page again.', 'reason' => 'The snapshot pipeline arrives in phase 19.3.'],
         ['key' => 'cloudflare', 'label' => 'Purge Cloudflare', 'description' => 'Clears the pages Cloudflare keeps for the site.', 'reason' => 'The CDN connection arrives in phase 19.4.'],
     ];

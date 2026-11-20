@@ -6,6 +6,7 @@ use App\Enums\EmploymentType;
 use App\Enums\JobStatus;
 use App\Models\Concerns\HasSeo;
 use App\Models\Concerns\HasSlugHistory;
+use App\Models\Concerns\RefreshesSitemaps;
 use App\Support\Careers\JobDates;
 use App\Support\Media\UsesMedia;
 use App\Support\RecycleBin\BinBehaviour;
@@ -47,7 +48,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['title', 'slug', 'department', 'office_id', 'employment_type', 'experience', 'salary_text', 'salary_min_bdt', 'salary_max_bdt', 'summary', 'description', 'responsibilities', 'requirements', 'benefits', 'deadline', 'status', 'closed_at', 'published_at'])]
 class JobPost extends Model implements Trashable, UsesMedia
 {
-    use BinBehaviour, HasSeo, HasSlugHistory, SoftDeletes;
+    use BinBehaviour, HasSeo, HasSlugHistory, RefreshesSitemaps, SoftDeletes;
 
     public const int TITLE_MAX = 120;
 

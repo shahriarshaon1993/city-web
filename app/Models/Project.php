@@ -14,6 +14,7 @@ use App\Models\Concerns\HasSeo;
 use App\Models\Concerns\HasSlugHistory;
 use App\Models\Concerns\IsSiteSearchable;
 use App\Models\Concerns\Publishable;
+use App\Models\Concerns\RefreshesSitemaps;
 use App\Models\Contracts\PublishableEntity;
 use App\Support\Media\UsesMedia;
 use App\Support\RecycleBin\BinBehaviour;
@@ -113,7 +114,7 @@ use Laravel\Scout\Attributes\SearchUsingFullText;
 ])]
 class Project extends Model implements PublishableEntity, Trashable, UsesMedia
 {
-    use BinBehaviour, HasRevisions, HasSeo, HasSlugHistory, IsSiteSearchable, Publishable, SoftDeletes;
+    use BinBehaviour, HasRevisions, HasSeo, HasSlugHistory, IsSiteSearchable, Publishable, RefreshesSitemaps, SoftDeletes;
 
     /** FR-PROJ limits. */
     public const int GALLERY_MAX = 60;

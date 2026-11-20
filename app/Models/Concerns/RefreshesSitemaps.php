@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Models\Concerns;
+
+use App\Actions\Seo\RequestSitemapRefresh;
+use App\Enums\JobStatus;
+use App\Enums\PublishStatus;
+use App\Enums\SitemapSection;
+use App\Models\JobPost;
+use App\Models\Location;
+use App\Models\Page;
+use App\Models\Post;
+use App\Models\Project;
+
+/**
+ * SEO-TEC-011 / SEO-TEC-012: an entity that appears in a sitemap tells the sitemaps when it enters or
+ * leaves public view. Entering (published, restored, an open job) asks for the debounced rebuild;
+ * leaving (unpublished, archived, deleted, closed) rebuilds the affected files at once. Changes to an
+ * already public item arrive through `EntityPublished` (a published revision).
+ */
+trait RefreshesSitemaps
+{
+    protected static function bootRefreshesSitemaps(): void
+    {
+        static::saved(function (self $model): void {
+            $wasLive = ! $model->wasRecentlyCreated && $model->isLiveForSitemap(original: true);
+            $isLive = $model->isLiveForSitemap();
+
+            if ($wasLive && ! $isLive) {
+                app(RequestSitemapRefresh::class)->handle($model->sitemapSections());
+            } elseif ($isLive && ($model->wasRecentlyCreated || ! $wasLive)) {
+                app(RequestSitemapRefresh::class)->handle();
+            }
+        });
+
+        static::deleted(function (self $model): void {
+            if ($model->isLiveForSitemap()) {
+                app(RequestSitemapRefresh::class)->handle($model->sitemapSections());
+            }
+        });
+
+        static::restored(function (self $model): void {
+            if ($model->isLiveForSitemap()) {
+                app(RequestSitemapRefresh::class)->handle();
+            }
+        });
+    }
+
+    /** Published (or an open job), not looking at the publish date: the sitemap query checks that. */
+    private function isLiveForSitemap(bool $original = false): bool
+    {
+        $column = $this instanceof JobPost ? 'status' : 'publish_status';
+        $value = $original ? $this->getOriginal($column) : $this->getAttribute($column);
+
+        return $value === ($this instanceof JobPost ? JobStatus::Open : PublishStatus::Published);
+    }
+
+    /**
+     * @return list<SitemapSection>
+     */
+    private function sitemapSections(): array
+    {
+        return match (true) {
+            $this instanceof Project => [SitemapSection::Projects, SitemapSection::Locations, SitemapSection::Facets],
+            $this instanceof Location => [SitemapSection::Locations],
+            $this instanceof Post => [SitemapSection::News],
+            $this instanceof Page => [SitemapSection::Pages],
+            $this instanceof JobPost => [SitemapSection::Careers],
+            default => [],
+        };
+    }
+}

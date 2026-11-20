@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\SitemapSection;
 use App\Http\Controllers\Site\BuilderFrameController;
 use App\Http\Controllers\Site\CareerController;
 use App\Http\Controllers\Site\ClientErrorController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\Site\ProjectListingController;
 use App\Http\Controllers\Site\RobotsTxtController;
 use App\Http\Controllers\Site\SearchController;
 use App\Http\Controllers\Site\ShortlistController;
+use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\StyleguideController;
 use App\Http\Controllers\Site\ThankYouController;
 use App\Support\Errors\ErrorPage;
@@ -109,6 +111,12 @@ Route::get('preview/builder', BuilderFrameController::class)
 
 // SEO-TEC-010 (12.3): dynamic, never a static file.
 Route::get('robots.txt', RobotsTxtController::class)->name('site.robots');
+
+// SEO-TEC-011: static files in public/ normally; these answer only while a file is missing.
+Route::get('sitemap.xml', [SitemapController::class, 'index'])->name('site.sitemap');
+Route::get('sitemaps/{section}.xml', [SitemapController::class, 'show'])
+    ->whereIn('section', array_column(SitemapSection::cases(), 'value'))
+    ->name('site.sitemaps.show');
 
 // FR-LEAD workflow (7.1, 7.2): the seven lead forms post here and land on PG-22.
 // FR-LEAD-003: rate limit (AC-LEAD-03), then honeypot + minimum fill time (AC-LEAD-02).

@@ -36,6 +36,7 @@ use App\Http\Controllers\Admin\RobotsController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\SitemapController;
 use App\Http\Controllers\Admin\SlugController;
 use App\Http\Controllers\Admin\SubscriberController;
 use App\Http\Controllers\Admin\TableController;
@@ -325,6 +326,9 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::middleware('admin.can:seo.view|seo.manage')->group(function () {
         Route::get('robots', [RobotsController::class, 'edit'])->name('robots.index');
         Route::put('robots', [RobotsController::class, 'update'])->name('robots.update');
+
+        Route::get('sitemaps', [SitemapController::class, 'index'])->name('sitemaps.index');
+        Route::post('sitemaps', [SitemapController::class, 'regenerate'])->middleware('throttle:10,1')->name('sitemaps.regenerate');
     });
 
     // VAL-04: live slug availability for every slug field.

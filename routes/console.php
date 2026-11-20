@@ -16,6 +16,9 @@ Schedule::command('activitylog:clean')->dailyAt('02:30');
 // SEO-TEC-009: 404 monitor entries not seen for 90 days.
 Schedule::command('not-found:purge')->dailyAt('03:15');
 
+// SEO-TEC-011 / ARC-012: the nightly sitemap rebuild (publishing also rebuilds them, debounced 2 minutes).
+Schedule::command('sitemaps:generate')->dailyAt('02:00');
+
 // SEO-ANA-006: the Errors view keeps the newest 200 groups from the last 30 days.
 Schedule::command('errors:purge')->dailyAt('03:10');
 
