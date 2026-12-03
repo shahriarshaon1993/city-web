@@ -1376,3 +1376,26 @@ a:focus-visible .link-line::after {
         transform: scaleX(1);
     }
 }
+
+/*
+ * Auth pages (login, password reset, invitation): navy + gold card from the
+ * city.gemconit.com login reference. Re-points the semantic tokens inside
+ * the card so the shared Input / Label / Button / Checkbox render on navy.
+ */
+.auth-navy {
+    --background: rgb(20 50 95 / 0.8);
+    --foreground: #ffffff;
+    --muted: rgb(255 255 255 / 0.08);
+    --muted-foreground: #8fa2c4;
+    --border: rgb(255 255 255 / 0.1);
+    --input: rgb(255 255 255 / 0.12);
+    --ring: #e5c278;
+    --primary: #e5c278;
+    --primary-foreground: #0b1f3f;
+    --primary-hover: #f1d68f;
+    --destructive: #ff9b9b;
+    color-scheme: dark;
+}
+.auth-navy .text-red-600 {
+    color: #ff9b9b;
+}
