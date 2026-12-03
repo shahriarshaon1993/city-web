@@ -50,29 +50,29 @@
 }
 
 :root {
-    /* Brand scales */
-    --teal-50: #eff9fb;
-    --teal-100: #ddf1f5;
-    --teal-200: #bde3ea;
-    --teal-300: #91ccd7;
-    --teal-400: #60afbd;
-    --teal-500: #3392a1;
-    --teal-600: #027685;
-    --teal-700: #055a66;
-    --teal-800: #01464f;
-    --teal-900: #01343c;
-    --teal-950: #001f24;
-    --coral-50: #fff4f2;
-    --coral-100: #ffe7e1;
-    --coral-200: #ffcec2;
-    --coral-300: #fea794;
-    --coral-400: #ef7b63;
-    --coral-500: #ec6b51;
-    --coral-600: #b8432c;
-    --coral-700: #963826;
-    --coral-800: #782c1d;
-    --coral-900: #5b2014;
-    --coral-950: #3a0f07;
+    /* Brand scales — anchored to the logo: teal #0b6270 (teal-600), red #cd2627 (coral-600). The token name `coral` stays; it is the logo red. */
+    --teal-50: #eef8fa;
+    --teal-100: #d8eef2;
+    --teal-200: #b2dde5;
+    --teal-300: #83c3d0;
+    --teal-400: #4da2b2;
+    --teal-500: #22808f;
+    --teal-600: #0b6270;
+    --teal-700: #084e5a;
+    --teal-800: #063e47;
+    --teal-900: #042e35;
+    --teal-950: #021c21;
+    --coral-50: #fff3f3;
+    --coral-100: #ffe3e3;
+    --coral-200: #ffc8c9;
+    --coral-300: #fb9496;
+    --coral-400: #ef5e61;
+    --coral-500: #e03538;
+    --coral-600: #cd2627;
+    --coral-700: #a81e20;
+    --coral-800: #861719;
+    --coral-900: #651113;
+    --coral-950: #3b0708;
     --stone-50: #fef9f7;
     --stone-100: #f7f2f0;
     --stone-200: #eae5e3;
@@ -1378,24 +1378,24 @@ a:focus-visible .link-line::after {
 }
 
 /*
- * Auth pages (login, password reset, invitation): navy + gold card from the
- * city.gemconit.com login reference. Re-points the semantic tokens inside
- * the card so the shared Input / Label / Button / Checkbox render on navy.
+ * Auth pages (login, password reset, invitation): deep-teal card with the logo
+ * red as the action colour. Re-points the semantic tokens inside the card so
+ * the shared Input / Label / Button / Checkbox render on the dark teal.
  */
-.auth-navy {
-    --background: rgb(20 50 95 / 0.8);
+.auth-brand {
+    --background: rgb(6 60 70 / 0.8);
     --foreground: #ffffff;
     --muted: rgb(255 255 255 / 0.08);
-    --muted-foreground: #8fa2c4;
+    --muted-foreground: #9fc3cb;
     --border: rgb(255 255 255 / 0.1);
     --input: rgb(255 255 255 / 0.12);
-    --ring: #e5c278;
-    --primary: #e5c278;
-    --primary-foreground: #0b1f3f;
-    --primary-hover: #f1d68f;
+    --ring: #ff8a8c;
+    --primary: #cd2627;
+    --primary-foreground: #ffffff;
+    --primary-hover: #e03538;
     --destructive: #ff9b9b;
     color-scheme: dark;
 }
-.auth-navy .text-red-600 {
+.auth-brand .text-red-600 {
     color: #ff9b9b;
 }

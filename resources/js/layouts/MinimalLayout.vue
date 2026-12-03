@@ -24,8 +24,8 @@ const site = computed(() => page.props.site);
                     <img
                         :src="site.logos.dark"
                         :alt="site.name"
-                        width="240"
-                        height="56"
+                        width="600"
+                        height="145"
                         class="h-8 w-auto lg:h-10"
                     />
                 </a>

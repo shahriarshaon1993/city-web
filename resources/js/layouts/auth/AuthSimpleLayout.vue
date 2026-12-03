@@ -28,8 +28,8 @@ const features = [
 </script>
 
 <template>
-    <div class="flex h-dvh w-full overflow-hidden bg-[#031c3c] text-white">
-        <!-- Brand panel: the artwork carries the navy/gold curve on its right edge. -->
+    <div class="flex h-dvh w-full overflow-hidden bg-[#042d36] text-white">
+        <!-- Brand panel: the artwork carries the teal/red curve on its right edge. -->
         <aside
             class="relative hidden aspect-[860/923] h-full max-w-[55%] shrink-0 bg-white lg:block"
         >
@@ -52,18 +52,18 @@ const features = [
                     />
                 </Link>
                 <div
-                    class="mt-4 h-px w-3/5 bg-[linear-gradient(90deg,#e5c278,transparent)]"
+                    class="mt-4 h-px w-3/5 bg-[linear-gradient(90deg,#cd2627,transparent)]"
                 />
                 <p
-                    class="mt-[3vh] text-[clamp(1.75rem,2.6vw,2.4rem)] leading-tight font-bold text-[#0d2347]"
+                    class="mt-[3vh] text-[clamp(1.75rem,2.6vw,2.4rem)] leading-tight font-bold text-[#063e47]"
                 >
                     Gemcon City ERP
                 </p>
-                <p class="mt-2 text-lg text-[#25395f]">
+                <p class="mt-2 text-lg text-[#454545]">
                     Integrated Real Estate Development Platform
                 </p>
                 <p
-                    class="mt-4 max-w-80 text-[0.95rem] leading-relaxed text-[#25395f]"
+                    class="mt-4 max-w-80 text-[0.95rem] leading-relaxed text-[#454545]"
                 >
                     A unified, secure and intelligent system to manage land,
                     projects, properties, sales and operations — end to end.
@@ -72,7 +72,7 @@ const features = [
         </aside>
 
         <main
-            class="relative flex min-w-0 flex-1 flex-col overflow-y-auto bg-[radial-gradient(at_70%_20%,rgba(28,64,120,0.35),transparent_60%),linear-gradient(#052142,#031c3c_55%,#011a38)] px-5 py-6 sm:px-10 sm:py-10"
+            class="relative flex min-w-0 flex-1 flex-col overflow-y-auto bg-[radial-gradient(at_70%_20%,rgba(35,128,143,0.32),transparent_60%),linear-gradient(#053640,#042d36_55%,#03252d)] px-5 py-6 sm:px-10 sm:py-10"
         >
             <img
                 src="/images/auth/skyline.webp"
@@ -98,14 +98,14 @@ const features = [
                 </Link>
 
                 <div
-                    class="auth-navy rounded-[30px] border border-[#e5c278]/20 bg-[linear-gradient(160deg,rgba(20,50,92,0.72),rgba(8,32,66,0.78))] p-6 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-[10px] sm:p-10 lg:px-14 lg:py-10"
+                    class="auth-brand rounded-[30px] border border-white/15 bg-[linear-gradient(160deg,rgba(8,90,106,0.55),rgba(3,40,48,0.8))] p-6 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-[10px] sm:p-10 lg:px-14 lg:py-10"
                 >
                     <h1
                         class="text-[2rem] leading-tight font-bold sm:text-[2.5rem]"
                     >
                         {{ title }}
                     </h1>
-                    <p class="mt-2 text-base text-[#c3cee3] sm:text-lg">
+                    <p class="mt-2 text-base text-[#c4dde2] sm:text-lg">
                         {{ description }}
                     </p>
 
@@ -123,13 +123,13 @@ const features = [
                         >
                             <component
                                 :is="feature.icon"
-                                class="size-7 text-[#e5c278]"
+                                class="size-7 text-[#f0605f]"
                                 aria-hidden="true"
                             />
                             <span class="mt-3 text-[0.95rem] font-medium">
                                 {{ feature.title }}
                             </span>
-                            <span class="mt-1 text-[0.75rem] text-[#9fb0cf]">
+                            <span class="mt-1 text-[0.75rem] text-[#9fc3cb]">
                                 {{ feature.text }}
                             </span>
                         </li>

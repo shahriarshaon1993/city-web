@@ -44,7 +44,7 @@ defineProps<{
             <Label for="email" class="sr-only">Email address</Label>
             <div class="relative">
                 <Mail
-                    class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-[#b8c6e0]"
+                    class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-[#b4d3d9]"
                     aria-hidden="true"
                 />
                 <Input
@@ -66,7 +66,7 @@ defineProps<{
             <Label for="password" class="sr-only">Password</Label>
             <div class="relative">
                 <Lock
-                    class="pointer-events-none absolute top-1/2 left-4 z-10 size-5 -translate-y-1/2 text-[#b8c6e0]"
+                    class="pointer-events-none absolute top-1/2 left-4 z-10 size-5 -translate-y-1/2 text-[#b4d3d9]"
                     aria-hidden="true"
                 />
                 <PasswordInput
@@ -84,13 +84,13 @@ defineProps<{
 
         <div class="flex items-center justify-between gap-4 text-[0.95rem]">
             <label
-                class="flex cursor-pointer items-center gap-3 text-[#e6ecf7]"
+                class="flex cursor-pointer items-center gap-3 text-[#e4f0f2]"
             >
                 <input
                     type="checkbox"
                     name="remember"
                     :tabindex="3"
-                    class="size-5 cursor-pointer rounded-sm accent-[#e5c278]"
+                    class="size-5 cursor-pointer rounded-sm accent-[#cd2627]"
                 />
                 Remember me
             </label>
@@ -98,7 +98,7 @@ defineProps<{
                 v-if="canResetPassword"
                 :href="request()"
                 :tabindex="5"
-                class="font-medium text-[#e5c278] underline-offset-4 hover:underline"
+                class="font-medium text-[#ff9a9c] underline-offset-4 hover:underline"
             >
                 Forgot password?
             </Link>
@@ -110,7 +110,7 @@ defineProps<{
             :tabindex="4"
             :disabled="processing"
             data-test="login-button"
-            class="h-14 w-full rounded-xl bg-[linear-gradient(#f1d68f,#e5c278_45%,#d1a751)] text-[1.05rem] font-semibold text-[#0b1f3f] shadow-[0_10px_30px_-12px_rgba(229,194,120,0.8),inset_0_1px_0_rgba(255,255,255,0.45)] hover:not-disabled:bg-[linear-gradient(#f6dea0,#ecc982_45%,#d8ae5a)]"
+            class="h-14 w-full rounded-xl bg-[linear-gradient(#e03538,#cd2627_55%,#a81e20)] text-[1.05rem] font-semibold text-white shadow-[0_10px_30px_-12px_rgba(205,38,39,0.8),inset_0_1px_0_rgba(255,255,255,0.25)] hover:not-disabled:bg-[linear-gradient(#ea4548,#d82b2c_55%,#b32224)]"
         >
             <Spinner v-if="processing" />
             Sign In

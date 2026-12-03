@@ -70,7 +70,10 @@ const facts = computed<Fact[]>(() => {
         });
     }
 
-    return list;
+    // Three facts fit one line on a card; land only fills the gap (it is on the detail page).
+    const land = list.filter((fact) => fact.key === 'land');
+
+    return [...list.filter((fact) => fact.key !== 'land'), ...land].slice(0, 3);
 });
 
 const media = computed(() => props.tone === 'media');
@@ -81,7 +84,7 @@ const media = computed(() => props.tone === 'media');
         v-if="facts.length > 0"
         :class="
             cn(
-                'flex flex-wrap items-center gap-x-3 gap-y-1 text-sm',
+                'flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm',
                 media ? 'text-white/80' : 'text-muted-foreground',
             )
         "
@@ -89,7 +92,7 @@ const media = computed(() => props.tone === 'media');
         <div
             v-for="(fact, index) in facts"
             :key="fact.key"
-            class="flex items-center gap-3"
+            class="flex items-center gap-2.5"
         >
             <span
                 v-if="index > 0"

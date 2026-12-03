@@ -21,6 +21,7 @@ import { animateMenu } from '@/motion/bridge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { socialLinks, whatsappUrl } from '@/lib/contact';
 import { formatPhone } from '@/lib/format';
+import { lightLogoClass } from '@/lib/logo';
 import { cn } from '@/lib/utils';
 import type { MenuItem, SiteShared } from '@/types/site';
 
@@ -151,9 +152,10 @@ const linkClass =
                             <img
                                 :src="site.logos.light"
                                 :alt="site.name"
-                                width="240"
-                                height="56"
+                                width="600"
+                                height="145"
                                 class="h-8 w-auto"
+                                :class="lightLogoClass(site.logos)"
                             />
                         </Link>
                         <DialogClose

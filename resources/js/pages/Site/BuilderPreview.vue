@@ -143,7 +143,7 @@ onBeforeUnmount(() => {
 }
 
 [data-builder-state] {
-    outline: 2px solid var(--color-teal-600, #027685);
+    outline: 2px solid var(--color-teal-600, #0b6270);
     outline-offset: -2px;
 }
 

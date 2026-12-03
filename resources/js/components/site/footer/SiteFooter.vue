@@ -10,13 +10,15 @@ import { useCallbackDialog } from '@/composables/useCallbackDialog';
 import { useConsent } from '@/composables/useConsent';
 import { socialLinks } from '@/lib/contact';
 import { formatPhone } from '@/lib/format';
+import { lightLogoClass } from '@/lib/logo';
 import { home } from '@/routes';
 import type { SiteShared } from '@/types/site';
 
-// CMP-FOOT-01: dark scope on --gradient-dusk. Rows: brand + newsletter;
-// footer_1…4 menus + offices; top 8 areas (SEO-ONP-005); legal, ©, parent
-// company, the "Reduce motion" toggle (SEO-A11Y-005) and social. Rows
-// fade up in one batch on first view (MOT-STAGGER).
+// CMP-FOOT-01, minimal (owner): dark scope on --gradient-dusk, hairline-separated
+// bands with quiet small type. Brand + newsletter; footer_1…4 menus + offices
+// (name, address, phone); top 8 areas as one line (SEO-ONP-005); then legal, ©,
+// parent company, the "Reduce motion" toggle (SEO-A11Y-005) and social.
+// Rows fade up in one batch on first view (MOT-STAGGER).
 const page = usePage<SiteShared>();
 const site = computed(() => page.props.site);
 const footer = computed(() => page.props.footer);
@@ -32,12 +34,22 @@ const ids = {
     locations: useId(),
 };
 
+function officeLine(office: {
+    address: string;
+    city: string;
+    postal_code: string | null;
+}): string {
+    return [office.address, office.city, office.postal_code]
+        .filter(Boolean)
+        .join(', ');
+}
+
 function isCurrent(url: string): boolean {
     return page.url.split(/[?#]/)[0] === url;
 }
 
 const linkClass =
-    'inline-flex min-h-11 items-center rounded-sm text-muted-foreground transition-colors duration-(--dur-fast) hover:text-foreground aria-[current=page]:text-foreground md:min-h-9';
+    'inline-flex min-h-11 items-center rounded-sm text-muted-foreground transition-colors duration-(--dur-fast) hover:text-foreground aria-[current=page]:text-foreground md:min-h-8';
 </script>
 
 <template>
@@ -47,22 +59,23 @@ const linkClass =
     >
         <div
             v-reveal.stagger
-            class="mx-auto flex max-w-content flex-col gap-12 px-4 pt-16 pb-8 sm:px-6 lg:gap-14 lg:px-8 lg:pt-20 xl:px-10"
+            class="mx-auto flex max-w-content flex-col gap-8 px-4 pt-14 pb-6 sm:px-6 lg:gap-10 lg:px-8 lg:pt-16 xl:px-10"
         >
-            <!-- Row 1: brand + newsletter -->
+            <!-- Brand + newsletter -->
             <div class="grid gap-10 lg:grid-cols-12 lg:gap-8">
-                <div class="flex flex-col gap-5 lg:col-span-5">
+                <div class="flex flex-col gap-4 lg:col-span-5">
                     <Link :href="home()" class="self-start rounded-sm">
                         <img
                             :src="site.logos.light"
                             :alt="site.name"
-                            width="240"
-                            height="56"
+                            width="600"
+                            height="145"
                             loading="lazy"
-                            class="h-10 w-auto"
+                            class="h-9 w-auto"
+                            :class="lightLogoClass(site.logos)"
                         />
                     </Link>
-                    <p class="max-w-prose text-muted-foreground">
+                    <p class="max-w-sm text-sm text-muted-foreground">
                         {{ site.footer.about }}
                     </p>
                 </div>
@@ -70,23 +83,28 @@ const linkClass =
                 <section
                     v-if="site.footer.newsletter"
                     :aria-labelledby="ids.newsletter"
-                    class="flex flex-col gap-3 lg:col-span-6 lg:col-start-7"
+                    class="flex flex-col gap-3 lg:col-span-5 lg:col-start-8"
                 >
-                    <h2 :id="ids.newsletter" class="text-h4">
+                    <h2
+                        :id="ids.newsletter"
+                        class="text-overline text-muted-foreground uppercase"
+                    >
                         {{ site.footer.newsletter_title }}
                     </h2>
-                    <p class="text-muted-foreground">
+                    <p class="text-sm text-muted-foreground">
                         {{ site.footer.newsletter_text }}
                     </p>
                     <NewsletterForm location="footer" />
                 </section>
             </div>
 
-            <!-- Row 2: menu columns + offices -->
-            <div class="grid gap-x-8 gap-y-10 lg:grid-cols-6">
+            <!-- Menus + offices -->
+            <div
+                class="grid gap-x-8 gap-y-10 border-t border-border pt-8 lg:grid-cols-12"
+            >
                 <nav
                     aria-label="Footer"
-                    class="grid gap-x-8 md:grid-cols-4 lg:col-span-4"
+                    class="grid gap-x-8 text-sm md:grid-cols-4 lg:col-span-8"
                 >
                     <FooterColumn
                         v-for="column in footer.columns"
@@ -99,7 +117,7 @@ const linkClass =
 
                 <section
                     :aria-labelledby="ids.offices"
-                    class="flex flex-col gap-4 lg:col-span-2"
+                    class="flex flex-col gap-3 text-sm lg:col-span-4"
                 >
                     <h2
                         :id="ids.offices"
@@ -107,23 +125,17 @@ const linkClass =
                     >
                         {{ footer.offices_heading }}
                     </h2>
-                    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
-                        <div
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <address
                             v-for="office in footer.offices"
                             :key="office.id"
-                            class="flex flex-col gap-1"
+                            class="flex flex-col gap-0.5 text-muted-foreground not-italic"
                         >
-                            <p class="font-medium">{{ office.name }}</p>
-                            <address
-                                class="flex flex-col text-muted-foreground not-italic"
-                            >
-                                <span>{{ office.address }}</span>
-                                <span>
-                                    {{ office.city
-                                    }}<template v-if="office.postal_code">
-                                        {{ office.postal_code }}</template
-                                    >
-                                </span>
+                            <span class="font-medium text-foreground">{{
+                                office.name
+                            }}</span>
+                            <span>{{ officeLine(office) }}</span>
+                            <span class="flex flex-wrap gap-x-4">
                                 <a
                                     v-for="phone in office.phones"
                                     :key="phone"
@@ -133,21 +145,13 @@ const linkClass =
                                 >
                                     {{ formatPhone(phone) }}
                                 </a>
-                                <a
-                                    v-if="office.email"
-                                    :href="`mailto:${office.email}`"
-                                    :class="linkClass"
-                                    class="break-all"
-                                >
-                                    {{ office.email }}
-                                </a>
-                            </address>
-                        </div>
+                            </span>
+                        </address>
                     </div>
                     <button
                         type="button"
                         aria-haspopup="dialog"
-                        class="inline-flex min-h-11 items-center self-start rounded-sm underline underline-offset-4 transition-colors duration-(--dur-fast) hover:text-primary md:min-h-9"
+                        class="inline-flex min-h-11 items-center self-start rounded-sm underline underline-offset-4 transition-colors duration-(--dur-fast) hover:text-primary md:min-h-8"
                         @click="callback.open()"
                     >
                         Request a call back
@@ -155,15 +159,15 @@ const linkClass =
                 </section>
             </div>
 
-            <!-- Row 3: top 8 areas -->
+            <!-- Top 8 areas: one quiet line -->
             <nav
                 v-if="footer.locations.length > 0"
                 :aria-labelledby="ids.locations"
-                class="flex flex-col gap-2 border-t border-border pt-8"
+                class="flex flex-col gap-x-8 gap-y-1 text-sm lg:flex-row lg:items-center"
             >
                 <h2
                     :id="ids.locations"
-                    class="text-overline text-muted-foreground uppercase"
+                    class="text-overline whitespace-nowrap text-muted-foreground uppercase"
                 >
                     {{ footer.locations_heading }}
                 </h2>
@@ -182,13 +186,11 @@ const linkClass =
                 </ul>
             </nav>
 
-            <!-- Row 4: legal · © · parent company · motion toggle · social -->
+            <!-- Legal · © · parent company · motion toggle · social -->
             <div
-                class="flex flex-col gap-6 border-t border-border pt-6 text-sm lg:flex-row lg:flex-wrap lg:items-center lg:justify-between"
+                class="flex flex-col gap-5 border-t border-border pt-6 text-sm lg:flex-row lg:items-center lg:justify-between"
             >
-                <div
-                    class="flex flex-col gap-x-6 gap-y-2 lg:flex-row lg:flex-wrap lg:items-center"
-                >
+                <div class="flex flex-col gap-1">
                     <nav aria-label="Legal">
                         <ul class="flex flex-wrap gap-x-6">
                             <li v-for="item in menus.legal" :key="item.id">
@@ -219,35 +221,36 @@ const linkClass =
                             </li>
                         </ul>
                     </nav>
-                    <p class="text-muted-foreground">
-                        {{ site.footer.copyright }}
-                    </p>
-                    <p
-                        v-if="
-                            site.footer.show_parent_company &&
-                            site.parent_company
-                        "
-                        class="text-muted-foreground"
+                    <div
+                        class="flex flex-wrap items-center gap-x-6 text-muted-foreground"
                     >
-                        <a
-                            v-if="site.parent_company.url"
-                            :href="site.parent_company.url"
-                            :class="linkClass"
-                            class="underline underline-offset-4"
+                        <p>{{ site.footer.copyright }}</p>
+                        <p
+                            v-if="
+                                site.footer.show_parent_company &&
+                                site.parent_company
+                            "
                         >
-                            A {{ site.parent_company.name }} company
-                        </a>
-                        <template v-else>
-                            A {{ site.parent_company.name }} company
-                        </template>
-                    </p>
+                            <a
+                                v-if="site.parent_company.url"
+                                :href="site.parent_company.url"
+                                :class="linkClass"
+                                class="underline underline-offset-4"
+                            >
+                                A {{ site.parent_company.name }} company
+                            </a>
+                            <template v-else>
+                                A {{ site.parent_company.name }} company
+                            </template>
+                        </p>
+                    </div>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
                     <MotionToggle />
                     <ul
                         v-if="social.length > 0"
-                        class="-mx-2.5 flex flex-wrap gap-1"
+                        class="-mr-2.5 flex flex-wrap gap-1 max-lg:-ml-2.5"
                     >
                         <li v-for="link in social" :key="link.network">
                             <a

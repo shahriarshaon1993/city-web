@@ -36,6 +36,7 @@ Quiet, editorial, architectural — a developer that builds landmark buildings, 
 
 - Surfaces: `--background` white · `--surface-subtle` greige `#f3f1ed` (`background: muted`) · `.theme-dark` teal-950 (`background: dark`/`gradient`). Text `--foreground` stone-900, secondary `--muted-foreground`.
 - **Section rhythm:** alternate default and muted; dark is an accent (stats, CTA band, footer) — never two dark blocks next to each other; at most two dark blocks in a page body.
+- **Logo palette (owner-approved):** the scales are anchored to the supplied logo — teal-600 `#0b6270` (logo teal) and coral-600 `#cd2627` (logo red; the token keeps the name `coral`). The login pages use the same teal + red on a deep-teal card (no navy/gold).
 - **Teal** (`primary`) = links, hover colour, small accents, big numbers. **Coral** (`brand-accent`) = the single highest-value invitation per viewport (DP-04): the hero search button, the solid header's Enquire. Everything else is teal, light, outline or on-media. Coral is never small text.
 - On photos: white text over `[data-overlay]` gradients/solid overlay (min 35 %); badges are one neutral white chip whose dot carries the status colour.
 - Semantic tokens only; raw scale classes only inside badges/charts.
@@ -113,7 +114,7 @@ Quiet, editorial, architectural — a developer that builds landmark buildings, 
 
 - **Block heading row** (`BlockHeader`): light H2 on a bottom hairline; right side "View all" in foreground with a sliding arrow, carousel arrows (outline circles) and counters (`01 / 06`). Logo strips use a centred overline caption instead.
 - **Buttons:** `primary` teal (default action) · `accent` coral (the one invitation) · `outline` (`foreground/30` border) · `light` (white, on photos/dark) · `on-media` (glass, secondary on photos/dark) · `link`. Sizes `md` 44 px, `lg` 52 px for heroes and bands.
-- **Project card** (CMP-CARD-01): 4:5 photo `rounded-xl` → name `text-h4` + segment overline → location overline with pin → one dotted facts line (`1,650–2,100 sft · 3–4 beds`) → hairline price row (`min-h-12`) with a plain arrow. Hover = slow image zoom + arrow nudge. `featured` = text over the photo.
+- **Project card** (CMP-CARD-01): 4:5 photo `rounded-xl` → segment overline (teal) above the name `text-h4` → location overline with pin → one dotted facts line (`1,650–2,100 sft · 3–4 beds`) → hairline price row (`min-h-12`) with a plain arrow. Hover = slow image zoom + arrow nudge. `featured` = text over the photo.
 - **Every card:** one link (the title, stretched over the card), extra controls (heart, compare) as separate buttons above it, focus ring around the whole card (`has-[a:focus-visible]:outline…`), `media-card`/`project-card` class for the hover zoom.
 - **Focus on photos:** a tile or poster that is itself the control (gallery tile, video poster) gets a white `outline-3` ring (`focus-visible:outline-solid`); on white surfaces `outline-2` in `--ring`. Content never hides behind a floating card: it publishes `--bottom-obstruction` for the root's `scroll-padding-bottom`.
 - **Image ratios:** project 4:5 · news 16:10 · progress 4:3 · segment 3:4 / 16:9 · intro 4:5 · team 4:5. Always `ResponsiveImage` + a preset.

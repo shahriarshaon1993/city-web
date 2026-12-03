@@ -36,7 +36,7 @@ function reveal(el: HTMLElement, delay: number, within: Within): void {
     gsap.set(el, { opacity: 0, y: small ? 24 : 32 });
     ScrollTrigger.create({
         trigger: el,
-        start: `top ${REVEAL_START * 100}%`,
+        start: `clamp(top ${REVEAL_START * 100}%)`,
         once: true,
         onEnter: () =>
             within(() => {
@@ -52,7 +52,7 @@ function reveal(el: HTMLElement, delay: number, within: Within): void {
     });
 }
 
-/** MOT-STAGGER: the children in one batch, 90 ms apart, ≤ 600 ms in total. */
+/** MOT-STAGGER (start is clamped so a last child that cannot scroll up to the line still reveals): the children in one batch, 90 ms apart, ≤ 600 ms in total. */
 function stagger(el: HTMLElement, within: Within): void {
     const items = Array.from(el.children).filter(
         (child): child is HTMLElement =>
@@ -66,7 +66,7 @@ function stagger(el: HTMLElement, within: Within): void {
     const small = compact();
     gsap.set(items, { opacity: 0, y: small ? 24 : 32 });
     ScrollTrigger.batch(items, {
-        start: `top ${REVEAL_START * 100}%`,
+        start: `clamp(top ${REVEAL_START * 100}%)`,
         once: true,
         onEnter: (batch) =>
             within(() => {
@@ -251,7 +251,7 @@ function counter(el: HTMLElement, index: number, within: Within): Cleanup {
 
     ScrollTrigger.create({
         trigger: el,
-        start: `top ${REVEAL_START * 100}%`,
+        start: `clamp(top ${REVEAL_START * 100}%)`,
         once: true,
         onEnter: () =>
             within(() => {

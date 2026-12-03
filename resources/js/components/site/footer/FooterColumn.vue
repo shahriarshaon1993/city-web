@@ -48,7 +48,7 @@ const listId = useId();
             :id="listId"
             :class="
                 cn(
-                    'footer-collapsible flex flex-col pb-4 md:mt-3 md:pb-0',
+                    'footer-collapsible flex flex-col pb-4 md:mt-2 md:pb-0',
                     !open && 'max-md:hidden',
                 )
             "
@@ -59,7 +59,7 @@ const listId = useId();
                     :target="item.new_tab ? '_blank' : undefined"
                     :rel="item.new_tab ? 'noopener' : undefined"
                     :aria-current="isCurrent(item.url) ? 'page' : undefined"
-                    class="inline-flex min-h-11 items-center rounded-sm text-muted-foreground transition-colors duration-(--dur-fast) hover:text-foreground aria-[current=page]:text-foreground md:min-h-9"
+                    class="inline-flex min-h-11 items-center rounded-sm text-muted-foreground transition-colors duration-(--dur-fast) hover:text-foreground aria-[current=page]:text-foreground md:min-h-8"
                 >
                     <span class="link-line">{{ item.label }}</span>
                 </Link>

@@ -12,9 +12,9 @@ final class SharedSettings
 {
     /** The built-in brand files, used until the client chooses their own in Settings → General. */
     private const array BRAND_DEFAULTS = [
-        'logo_light' => '/images/brand/logo-light.svg',
-        'logo_dark' => '/images/brand/logo-dark.svg',
-        'logo_mark' => '/images/brand/logo-mark.svg',
+        'logo_light' => '/images/brand/logo-light.png',
+        'logo_dark' => '/images/brand/logo-dark.png',
+        'logo_mark' => '/images/brand/logo-mark.png',
     ];
 
     /** @var array<int, MediaAsset>|null */

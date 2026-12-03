@@ -154,7 +154,13 @@ const stretchedLink =
                     )
                 "
             >
-                <div class="flex items-start justify-between gap-4">
+                <div class="flex flex-col gap-1.5">
+                    <p
+                        v-if="!mini"
+                        class="text-overline text-primary uppercase"
+                    >
+                        {{ project.segment_label }}
+                    </p>
                     <component
                         :is="headingAs"
                         :class="
@@ -173,12 +179,6 @@ const stretchedLink =
                             {{ project.name }}
                         </Link>
                     </component>
-                    <p
-                        v-if="!mini"
-                        class="shrink-0 pt-1.5 text-overline text-muted-foreground uppercase"
-                    >
-                        {{ project.segment_label }}
-                    </p>
                 </div>
                 <p
                     class="flex items-center gap-1.5 text-overline text-muted-foreground uppercase"

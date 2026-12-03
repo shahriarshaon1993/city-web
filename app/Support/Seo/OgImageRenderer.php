@@ -27,10 +27,10 @@ final class OgImageRenderer
     private const int TITLE_LEADING = 82;
 
     /** @var array{0: int, 1: int, 2: int} teal-900 */
-    private const array TOP = [1, 52, 60];
+    private const array TOP = [4, 46, 53];
 
     /** @var array{0: int, 1: int, 2: int} teal-700 */
-    private const array BOTTOM = [5, 90, 102];
+    private const array BOTTOM = [8, 78, 90];
 
     /**
      * @return string JPEG bytes
@@ -47,8 +47,8 @@ final class OgImageRenderer
         $this->brand($image);
 
         $white = (int) imagecolorallocate($image, 255, 255, 255);
-        $coral = (int) imagecolorallocate($image, 236, 107, 81);
-        $soft = (int) imagecolorallocate($image, 189, 227, 234);
+        $coral = (int) imagecolorallocate($image, 224, 53, 56);
+        $soft = (int) imagecolorallocate($image, 178, 221, 229);
         $lines = $this->wrap($title, self::WIDTH - 2 * self::MARGIN);
         $top = self::HEIGHT - 96 - (count($lines) - 1) * self::TITLE_LEADING - self::TITLE_SIZE;
 

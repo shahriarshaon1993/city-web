@@ -10,6 +10,7 @@ import { useHeadroom } from '@/composables/useHeadroom';
 import { useShortlist } from '@/composables/useShortlist';
 import { usePauseSmoothScroll } from '@/motion/bridge';
 import { formatPhone } from '@/lib/format';
+import { lightLogoClass } from '@/lib/logo';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes';
 import type { SiteShared } from '@/types/site';
@@ -117,15 +118,21 @@ function onFocusOut(event: FocusEvent): void {
                 <img
                     :src="site.logos.light"
                     :alt="site.name"
-                    width="240"
-                    height="56"
-                    :class="cn('h-8 w-auto lg:h-10', !transparent && 'hidden')"
+                    width="600"
+                    height="145"
+                    :class="
+                        cn(
+                            'h-8 w-auto lg:h-10',
+                            lightLogoClass(site.logos),
+                            !transparent && 'hidden',
+                        )
+                    "
                 />
                 <img
                     :src="site.logos.dark"
                     :alt="site.name"
-                    width="240"
-                    height="56"
+                    width="600"
+                    height="145"
                     :class="cn('h-8 w-auto lg:h-10', transparent && 'hidden')"
                 />
             </Link>
