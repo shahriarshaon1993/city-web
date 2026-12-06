@@ -50,7 +50,7 @@ jobs:
       CONCURRENCY: '8'
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # The Vite build generates the Wayfinder route files with `php artisan wayfinder:generate`; it needs
       # the application to boot, not a database.
@@ -75,7 +75,7 @@ jobs:
           SESSION_DRIVER: array
           QUEUE_CONNECTION: sync
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm

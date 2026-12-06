@@ -36,7 +36,7 @@ jobs:
       release: ${{ steps.meta.outputs.release }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -76,7 +76,7 @@ jobs:
           SESSION_DRIVER: array
           QUEUE_CONNECTION: sync
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -109,7 +109,7 @@ jobs:
           (cd release-files && zip -qr ../release.zip .)
           ls -lh release.tar.gz release.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-${{ steps.meta.outputs.release }}
           path: |
@@ -130,12 +130,12 @@ jobs:
       PHP_BIN: ${{ vars.DEPLOY_PHP || 'php' }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: .github/scripts
           sparse-checkout-cone-mode: false
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release-${{ needs.build.outputs.release }}
 
